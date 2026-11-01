@@ -1,0 +1,14 @@
+{
+  "name": "aafak-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Aafak Shekh \u2014 cinematic scroll portfolio (static site)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

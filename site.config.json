@@ -1,0 +1,4 @@
+{
+  "siteUrl": "",
+  "_note": "Set your final production origin here (e.g. https://your-domain.com — no trailing slash), OR set the SITE_URL environment variable in Cloudflare Pages. While empty, the build omits canonical/og:url/og:image/sitemap instead of inventing a domain."
+}
