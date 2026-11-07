@@ -14,7 +14,7 @@ scripts/preview.mjs local preview server       (npm run preview → http://local
 |---|---|
 | WhatsApp number (digits only, international format) | `D.whatsapp` in `src/index.html` (currently 919462650720) |
 | Email | `D.email` in `src/index.html` |
-| Services, prices (INR + USD), deliverables, WhatsApp questions | `D.services` (9 services × 3 packages), `D.quoteQ`, `D.pricingNotes` |
+| Services, fixed INR + USD prices, deliverables, revisions, timeline, support, WhatsApp questions | `D.services` (9 services × 3 packages: `inr`, `usd`, `items`, `rev`, `time`, `sup`, plus per-service `note` and `q`), `D.quoteQ`, `D.pricingNotes` |
 | Reels (video, poster, text) | `D.reels` + files in `public/reels/` |
 | Résumé | replace `public/resume.pdf` |
 | Personal cinematic frames | `public/frames/` + `public/frames/manifest.json` (the `MAN` object in `src/index.html` must match the manifest) |
@@ -39,4 +39,4 @@ The build fails if the WhatsApp number/email are invalid, a referenced asset is 
 - Google Search Console (after deployment with the real domain): add the property → verify ownership (DNS TXT record or HTML tag) → Sitemaps → submit `sitemap.xml` → URL Inspection → Request indexing for `/`.
 
 ## WhatsApp enquiry system
-Every Get Started button builds its message from `D.services` (service, package, INR + USD price, billing, deliverables, service-specific questions). The number lives only in `D.whatsapp`. Each card also has an "or enquire by email" fallback that opens the same message in your email client.
+The pricing section has an INR/USD switch (fixed prices in each currency — nothing is converted by exchange rate; the choice is remembered in the browser). Every package button builds its message from `D.services` (service, package, INR + USD price, billing, deliverables, service-specific questions). The number lives only in `D.whatsapp`. Each card also has an "or enquire by email" fallback that opens the same message in your email client.
