@@ -1,0 +1,10 @@
+node_modules
+dist
+storage
+.data
+.env
+.env.*
+!.env.example
+*.log
+e2e/output
+.data
