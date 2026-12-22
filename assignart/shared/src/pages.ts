@@ -1,20 +1,25 @@
-export interface PageMeta { path: string; title: string; description: string }
+export interface PageMeta { path: string; title: string; description: string; /** Short name for breadcrumbs and links. */ name: string; /** Set on a service's own page. */ service?: string }
 
-/** One source for titles and descriptions: the server injects them into HTML, the client updates them on navigation. */
+/** One source for titles and descriptions: the server puts them into the HTML, the client updates them on navigation. */
 export const PAGES: PageMeta[] = [
-  { path: '/', title: 'AssignArt | Assignments, practical files and projects in Jodhpur', description: 'Order school and college assignments, practical files and project reports in Jodhpur. See a page-wise price before you order, then track the work to your door.' },
-  { path: '/about', title: 'About AssignArt | Student academic services in Jodhpur', description: 'AssignArt is a Jodhpur-based academic documentation service for Classes 8 to 12 and college students.' },
-  { path: '/services', title: 'Services | AssignArt', description: 'Assignments, homework, practical files, project files and project reports for school and college students in Jodhpur.' },
-  { path: '/pricing', title: 'Pricing by work and pages | AssignArt', description: 'AssignArt prices by type of work and number of pages, never by class. Try the calculator and see the full breakdown.' },
-  { path: '/how-it-works', title: 'How it works | AssignArt', description: 'Send your brief, see the price or get a quotation, and track your file until it is delivered.' },
-  { path: '/school', title: 'For school students, Classes 8 to 12 | AssignArt', description: 'Homework, assignments, practical files and project files for Classes 8 to 12 in Jodhpur, priced per page.' },
-  { path: '/college', title: 'For college students | AssignArt', description: 'Send your college assignment, practical file or project report brief and get a custom quotation before you pay.' },
-  { path: '/order', title: 'Place an order | AssignArt', description: 'Tell us what you need, upload your reference files and choose delivery in Jodhpur.' },
-  { path: '/track', title: 'Track your order | AssignArt', description: 'Check your order status, answer a quotation or pay using your order ID and mobile number.' },
-  { path: '/contact', title: 'Contact AssignArt in Jodhpur', description: 'Message AssignArt on WhatsApp or send a note about your order.' },
-  { path: '/faqs', title: 'Frequently asked questions | AssignArt', description: 'Answers about pricing, deadlines, payments, delivery in Jodhpur and your files.' },
-  { path: '/privacy', title: 'Privacy policy | AssignArt', description: 'What AssignArt collects, why, who can see it and how to ask for it to be removed.' },
-  { path: '/terms', title: 'Terms and conditions | AssignArt', description: 'The terms that apply when you order from AssignArt.' },
-  { path: '/refunds', title: 'Refund and cancellation policy | AssignArt', description: 'When you can cancel an AssignArt order and how refunds are handled.' },
+  { path: '/', name: 'Home', title: 'Assignments, Practical Files and Projects in Jodhpur | AssignArt', description: 'Handwritten or printed assignments, practical files and project reports for students in Jodhpur. See the price per page before you order, then track it to your door.' },
+  { path: '/services', name: 'Services', title: 'Assignment and Practical File Services in Jodhpur | AssignArt', description: 'Assignments, homework, practical files, project files and project reports for school and college students in Jodhpur. Handwritten or printed.' },
+  { path: '/services/practical-file', name: 'Practical file', service: 'practical-file', title: 'Practical File Writing in Jodhpur, Handwritten or Printed | AssignArt', description: 'Physics, Chemistry, Biology and other practical files made in Jodhpur, with index, labelled diagrams, observations and results. Priced by the page.' },
+  { path: '/services/assignment', name: 'Assignment', service: 'assignment', title: 'Handwritten Assignments in Jodhpur for School and College | AssignArt', description: 'Handwritten or typed assignments for school and college students in Jodhpur, made to your question paper and delivered to you.' },
+  { path: '/services/homework', name: 'Homework', service: 'homework', title: 'Homework and Holiday Homework Help in Jodhpur | AssignArt', description: 'Daily and holiday homework for Classes 8 to 12 in Jodhpur. Send photos of the questions, see the price per page and get it delivered.' },
+  { path: '/services/project-file', name: 'Project file', service: 'project-file', title: 'School Project File Makers in Jodhpur | AssignArt', description: 'Complete project files in Jodhpur with cover, index, pictures, conclusion and binding, made on your topic and in your school’s format.' },
+  { path: '/services/project-report', name: 'Project report', service: 'project-report', title: 'College Project Reports in Jodhpur, Typed and Bound | AssignArt', description: 'College project reports in Jodhpur, typed and formatted to your guidelines with contents, chapters, figures and references. Get a quotation first.' },
+  { path: '/pricing', name: 'Pricing', title: 'Assignment and Practical File Prices per Page | AssignArt Jodhpur', description: 'See what an assignment, practical file or project file costs per page in Jodhpur. The price depends on the work and pages, never on your class.' },
+  { path: '/how-it-works', name: 'How it works', title: 'How to Order an Assignment or File in Jodhpur | AssignArt', description: 'Send your brief, see the price or get a quotation, and track your file until it is delivered in Jodhpur. Four steps, start to finish.' },
+  { path: '/school', name: 'For school', title: 'School Assignments and Practical Files, Classes 8 to 12 | AssignArt', description: 'Homework, assignments, practical files and project files for Classes 8 to 12 in Jodhpur. One price list for every class.' },
+  { path: '/college', name: 'For college', title: 'College Assignments and Project Reports in Jodhpur | AssignArt', description: 'Send your college assignment, practical file or project report brief and get a quotation, part by part, before you pay anything.' },
+  { path: '/order', name: 'Order', title: 'Order an Assignment or Practical File Online | AssignArt', description: 'Tell us what you need, upload your question paper or notes, see the price and choose delivery in Jodhpur.' },
+  { path: '/track', name: 'Track order', title: 'Track your order | AssignArt', description: 'Check your order status, answer a quotation or pay using your order ID and mobile number.' },
+  { path: '/about', name: 'About', title: 'About AssignArt, a Student File Studio in Jodhpur', description: 'AssignArt makes assignments, practical files and project reports in Jodhpur for Classes 8 to 12 and college students.' },
+  { path: '/contact', name: 'Contact', title: 'Contact AssignArt in Jodhpur on WhatsApp', description: 'Message AssignArt on WhatsApp at +91 63672 75051 or send a note about your order.' },
+  { path: '/faqs', name: 'FAQs', title: 'Questions About Prices, Delivery and Files | AssignArt', description: 'Answers about page prices, deadlines, payments, delivery in Jodhpur and what happens to the files you upload.' },
+  { path: '/privacy', name: 'Privacy', title: 'Privacy policy | AssignArt', description: 'What AssignArt collects, why, who can see it and how to ask for it to be removed.' },
+  { path: '/terms', name: 'Terms', title: 'Terms and conditions | AssignArt', description: 'The terms that apply when you order from AssignArt.' },
+  { path: '/refunds', name: 'Refunds', title: 'Refund and cancellation policy | AssignArt', description: 'When you can cancel an AssignArt order and how refunds are handled.' },
 ];
-export const NOT_FOUND_META: PageMeta = { path: '', title: 'Page not found | AssignArt', description: 'This page does not exist.' };
+export const NOT_FOUND_META: PageMeta = { path: '', name: '', title: 'Page not found | AssignArt', description: 'This page does not exist.' };

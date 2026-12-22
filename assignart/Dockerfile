@@ -18,6 +18,7 @@ COPY --from=build /app/server/package.json ./server/
 COPY --from=build /app/server/migrations ./server/migrations
 COPY --from=build /app/server/dist ./server/dist
 COPY --from=build /app/client/dist ./client/dist
+COPY --from=build /app/client/dist-server ./client/dist-server
 RUN mkdir -p /data/files && chown -R node:node /data
 USER node
 VOLUME /data

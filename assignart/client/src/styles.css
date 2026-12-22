@@ -57,8 +57,12 @@
   @media (min-aspect-ratio: 85/100) { .h-hero { font-size: clamp(2.6rem, 6.6vw, 6.2rem); } }
   .hero-sky { background: linear-gradient(#cfe0ff, #eaf1ff 70%, #f5f5f7); }
 
-  .service-photo { transform: translateX(-50%); transition: transform 0.5s var(--ease-out); }
-  @media (hover: hover) and (pointer: fine) { .service:hover .service-photo { transform: translateX(-50%) translateY(-0.9rem) rotate(-1.5deg); } }
+  .journey { background: linear-gradient(#b9d3ff, #eef4ff 75%); }
+  .journey::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#ffd9a0, #fff1dc 75%); opacity: 0; transition: opacity 1.6s ease; }
+  .journey[data-step='3']::before { opacity: 1; }
+
+  .service-photo { transform: translateX(-50%) translateY(0) perspective(900px) rotateX(0deg) rotateY(0deg); transition: transform 0.5s var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .service:hover .service-photo { transform: translateX(-50%) translateY(-0.9rem) perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); } }
   .service:has(:focus-visible) { outline: 3px solid var(--color-blue); outline-offset: 3px; }
   .service :focus-visible { outline: none; }
   .h-page { font-size: clamp(2.7rem, 6vw, 5.2rem); line-height: 1.02; letter-spacing: -0.045em; }
@@ -154,6 +158,13 @@ summary::-webkit-details-marker { display: none; }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.985); } }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 @keyframes spin { to { transform: rotate(1turn); } }
+/* Cards stand up from the table as they scroll in. Browsers without scroll timelines show them standing. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stand { animation: stand linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; transform-origin: 50% 100%; }
+  }
+}
+@keyframes stand { from { opacity: 0.35; transform: perspective(1100px) translateY(36px) rotateX(-16deg) scale(0.97); } }
 .pop { animation: pop 0.35s var(--ease-out) both; }
 .rise { animation: rise 1s var(--ease-out) both; }
 

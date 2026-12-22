@@ -43,8 +43,8 @@ export function useEstimate(slug: string, pages: number, material: boolean) {
   return { services, service, estimate, ready: Boolean(site), error, refetch };
 }
 
-export function Calculator() {
-  const [slug, setSlug] = useState('practical-file'), [pages, setPages] = useState(20), [material, setMaterial] = useState(false);
+export function Calculator({ start = 'practical-file' }: { start?: string }) {
+  const [slug, setSlug] = useState(start), [pages, setPages] = useState(20), [material, setMaterial] = useState(false);
   const { services, service, estimate, ready, error, refetch } = useEstimate(slug, pages, material);
   if (error) return <LoadError error={error} retry={refetch} />;
   if (ready && !service) return <div className="tile p-7"><h3 className="text-2xl">Every order gets its own quotation right now</h3><p className="mt-2 text-soft">Send us your brief and we will reply with a price. You pay only if you accept it.</p><ButtonLink to="/order" className="mt-6">Send your brief</ButtonLink></div>;

@@ -28,9 +28,12 @@ export const config = {
   siteUrl,
   /** Indexing stays off until a real domain is set and this is switched on. */
   allowIndexing: env('ALLOW_INDEXING') === 'true' && siteUrl.startsWith('https://'),
+  /** From Google Search Console, if you verify with a meta tag. */
+  googleVerification: env('GOOGLE_SITE_VERIFICATION'),
   trustProxy: Number(env('TRUST_PROXY') || 0),
   storageDir: path.resolve(serverRoot, '..', env('STORAGE_DIR') || 'storage'),
   clientDir: path.resolve(serverRoot, '../client/dist'),
+  clientServerEntry: path.resolve(serverRoot, '../client/dist-server/entry-server.js'),
   migrationsDir: path.resolve(serverRoot, 'migrations'),
   razorpay: {
     keyId: env('RAZORPAY_KEY_ID'),

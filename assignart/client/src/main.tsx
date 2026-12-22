@@ -1,10 +1,14 @@
 import './styles.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createRoot } from 'react-dom/client';
-import { createBrowserRouter } from 'react-router';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { createBrowserRouter, matchRoutes } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { ApiError } from './lib/api.ts';
 import { routes } from './routes.tsx';
 
 const client = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: (n, e) => n < 2 && !(e instanceof ApiError && e.status >= 400 && e.status < 500) } } });
-createRoot(document.getElementById('root')!).render(<QueryClientProvider client={client}><RouterProvider router={createBrowserRouter(routes)} /></QueryClientProvider>);
+const root = document.getElementById('root')!, ready = root.childElementCount > 0;
+// The server already drew this page. Load its code first, so React takes over without a blank moment.
+if (ready) await Promise.all((matchRoutes(routes, location) ?? []).map(async ({ route }) => { if (typeof route.lazy === 'function') { Object.assign(route, await route.lazy(), { lazy: undefined }); } })).catch(() => {});
+const app = <QueryClientProvider client={client}><RouterProvider router={createBrowserRouter(routes)} /></QueryClientProvider>;
+if (ready) hydrateRoot(root, app); else createRoot(root).render(app);

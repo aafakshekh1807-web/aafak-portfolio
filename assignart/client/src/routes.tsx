@@ -19,7 +19,7 @@ export const routes: RouteObject[] = [
     children: [{
       ErrorBoundary: Crash, children: [
         { path: '/', element: <Home /> },
-        { path: '/about', lazy: from(info, 'About') }, { path: '/services', lazy: from(info, 'Services') }, { path: '/pricing', lazy: from(info, 'Pricing') }, { path: '/how-it-works', lazy: from(info, 'HowItWorks') },
+        { path: '/about', lazy: from(info, 'About') }, { path: '/services', lazy: from(info, 'Services') }, { path: '/services/:slug', lazy: from(() => import('./pages/Service.tsx'), 'default') }, { path: '/pricing', lazy: from(info, 'Pricing') }, { path: '/how-it-works', lazy: from(info, 'HowItWorks') },
         { path: '/school', lazy: from(info, 'School') }, { path: '/college', lazy: from(info, 'College') }, { path: '/faqs', lazy: from(info, 'FaqPage') }, { path: '/contact', lazy: from(info, 'Contact') },
         { path: '/privacy', lazy: from(legal, 'Privacy') }, { path: '/terms', lazy: from(legal, 'Terms') }, { path: '/refunds', lazy: from(legal, 'Refunds') },
         { path: '/order', lazy: from(() => import('./order/OrderPage.tsx'), 'default') }, { path: '/order/confirmed/:ref', lazy: from(track, 'ConfirmedPage') }, { path: '/track', lazy: from(track, 'TrackPage') },

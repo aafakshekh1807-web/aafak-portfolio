@@ -5,7 +5,7 @@ import ServiceGrid from '../components/ServiceGrid.tsx';
 import Faqs from '../components/Faqs.tsx';
 import { ButtonLink } from '../components/ui.tsx';
 import Film from '../home/Film.tsx';
-import Steps from '../home/Steps.tsx';
+import Journey from '../home/Journey.tsx';
 import { gsap, useGSAP, useReducedMotion } from '../lib/motion.ts';
 import { chatLink, useSite } from '../lib/site.ts';
 
@@ -32,12 +32,12 @@ function CollegeBand() {
 
 export default function Home() {
   const { data: site } = useSite();
-  const card = 'flex min-h-60 flex-col justify-between gap-8 rounded-[1.75rem] p-6 sm:p-7', gap = 'py-20 sm:py-28';
+  const card = 'stand flex min-h-60 flex-col justify-between gap-8 rounded-[1.75rem] p-6 sm:p-7', gap = 'py-20 sm:py-28';
   return (
     <>
       <Film />
       <section className={`wrap ${gap}`}><div className="mb-8 sm:mb-12"><h2 className="h-section">What do you need made?</h2><p className="lead mt-3 text-soft">Tap one to start your order.</p></div><ServiceGrid /></section>
-      <section className="pb-20 sm:pb-28"><h2 className="h-section wrap mb-8 sm:mb-12">From brief to doorstep.</h2><Steps /></section>
+      <section className="pb-20 sm:pb-28"><div className="wrap mb-8 sm:mb-12"><h2 className="h-section">From brief to doorstep.</h2><p className="lead mt-3 text-soft">Watch one order cross the city.</p></div><Journey /></section>
       <section className="bg-blue-wash"><div className={`wrap ${gap}`}><div className="mb-8 text-center sm:mb-12"><h2 className="h-section mx-auto max-w-[17ch]">Priced by the page. Never by your class.</h2><p className="lead mx-auto mt-4 max-w-[42ch] text-soft">Slide to your page count and watch the file fill up. The order form uses this same calculation.</p></div><Calculator /></div></section>
       <CollegeBand />
       <section className={`wrap ${gap}`}>

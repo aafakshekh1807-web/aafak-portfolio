@@ -32,9 +32,12 @@ Inter, self-hosted. Headings are semibold and tight, body text is regular. Kalam
 ## Motion
 
 - `home/Film.tsx` pins the first section and plays `scene/film.ts` by scroll position. It runs backwards too.
+- As the homepage opens, the three files spread once and settle.
+- `home/Journey.tsx` plays the four steps of an order in a small 3D Jodhpur (`scene/city.ts`). It runs only while on screen, has a pause button, and each step can be picked.
+- Cards stand up as they scroll in (`.stand`), and service covers lean towards the mouse. Both are plain CSS.
 - The file in the price calculator can be dragged to turn it. In the calculator it gets thicker as pages are added.
 - Page changes use the browser's own view transitions where supported.
-- With "reduce motion" on, the film becomes four still pictures with the same words. Stills are also used with data saver on or without WebGL 2.
+- With "reduce motion" on, the film and the city become still pictures with the same words. Stills are also used with data saver on or without WebGL 2.
 
 ## 3D (`client/src/scene`)
 
@@ -44,6 +47,7 @@ Inter, self-hosted. Headings are semibold and tight, body text is regular. Kalam
 | `paper.ts` | Draws the covers and pages |
 | `set.ts` | Camera, light, and drawing only when something changes |
 | `film.ts` | Homepage positions, one list for wide screens and one for phones |
+| `city.ts` | The model of Jodhpur. One number, `t` from 0 to 4, sets everything on screen |
 | `viewer.ts`, `Stage.tsx` | The draggable file, and when to load or drop it |
 
 There are no model downloads. If a device draws slowly, the scene lowers its sharpness, then turns shadows off. After changing a model or cover, run `scripts/render-stills.mjs` to update the pictures.

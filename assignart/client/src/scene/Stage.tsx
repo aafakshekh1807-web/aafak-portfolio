@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { reducedMotion } from '../lib/motion.ts';
 
 /** True when the visitor's device and settings suit live 3D. Otherwise photos are shown. */
@@ -8,6 +8,10 @@ export function canRender3d(): boolean {
     return Boolean(document.createElement('canvas').getContext('webgl2'));
   } catch { return false; }
 }
+let able: boolean | undefined;
+const never = () => () => {};
+/** The server draws the moving version. A device that cannot run it switches to photos as soon as the page wakes up. */
+export const use3d = () => useSyncExternalStore(never, () => (able ??= canRender3d()), () => true);
 const STILLS = ['practical-file', 'assignment', 'homework', 'project-file', 'project-report'];
 export const stillOf = (slug: string) => `/img/file-${STILLS.includes(slug) ? slug : 'other'}.webp`;
 

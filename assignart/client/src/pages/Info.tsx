@@ -7,7 +7,7 @@ import Faqs from '../components/Faqs.tsx';
 import PageHead from '../components/PageHead.tsx';
 import { Button, ButtonLink, Field, Loading, LoadError, Notice } from '../components/ui.tsx';
 import ServiceGrid from '../components/ServiceGrid.tsx';
-import Steps from '../home/Steps.tsx';
+import Journey from '../home/Journey.tsx';
 import { api, ApiError } from '../lib/api.ts';
 import { chatLink, useSite, type SiteService } from '../lib/site.ts';
 import { stillOf } from '../scene/Stage.tsx';
@@ -75,7 +75,7 @@ export function Pricing() {
 export const HowItWorks = () => (
   <>
     <PageHead title="Four steps, and you can see all of them" lead="Here is what happens between sending your brief and holding your file." />
-    <section className="pt-10"><Steps /></section>
+    <section className="pt-6 sm:pt-10"><Journey /></section>
     <section className="wrap grid gap-14 py-20 sm:py-28 lg:grid-cols-2">
       {[['For school students', ['Choose your class and the type of work.', 'Add pages, deadline and any extras.', 'See the total and pick how to pay.', 'We confirm the order and start.'], '/order?for=school', 'Order school work'], ['For college students', ['Tell us your college, course and semester.', 'Attach the guidelines or a sample.', 'We read it and send a quotation to your order page.', 'Accept it to continue, or decline it. You owe nothing until you accept.'], '/order?for=college', 'Ask for a quotation']].map(([t, list, to, l]) => (
         <div key={t as string}><h2 className="h-section mb-6">{t}</h2><ol className="mb-8 grid gap-4">{(list as string[]).map((x, i) => <li key={x} className="flex gap-4 border-t border-line pt-4"><span className="display text-2xl text-soft">{i + 1}</span><span className="lead">{x}</span></li>)}</ol><ButtonLink to={to as string}>{l}</ButtonLink></div>))}

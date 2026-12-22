@@ -79,14 +79,15 @@ function Footer({ bar, focus }: { bar: boolean; focus: boolean }) {
   const { data: site } = useSite();
   const b = site?.business;
   const cols: [string, [string, string][]][] = [
-    ['Order', [['/order', 'Order now'], ['/track', 'Track order'], ['/pricing', 'Pricing'], ['/services', 'Services']]],
-    ['AssignArt', [['/about', 'About'], ['/how-it-works', 'How it works'], ['/school', 'For school'], ['/college', 'For college'], ['/faqs', 'FAQs']]],
+    ['Services', [...PAGES.filter((p) => p.service && (!site || site.services.some((s) => s.slug === p.service))).map((p): [string, string] => [p.path, p.name]), ['/services', 'All services']]],
+    ['Order', [['/order', 'Order now'], ['/track', 'Track order'], ['/pricing', 'Pricing'], ['/how-it-works', 'How it works'], ['/contact', 'Contact']]],
+    ['AssignArt', [['/about', 'About'], ['/school', 'For school'], ['/college', 'For college'], ['/faqs', 'FAQs']]],
     ['Policies', [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/refunds', 'Refunds and cancellation']]],
   ];
   return (
     <footer id="footer" className={`bg-wash text-[0.95rem] ${bar ? 'max-lg:pb-16' : ''} ${focus ? 'max-lg:hidden' : ''}`}>
-      <div className="wrap grid grid-cols-2 gap-x-6 gap-y-10 pt-16 md:grid-cols-[1.7fr_1fr_1fr_1fr] md:gap-12">
-        <div className="col-span-2 md:col-span-1"><Logo /><p className="mt-4 text-soft">Smart Assignments for Smart Students.</p>
+      <div className="wrap grid grid-cols-2 gap-x-6 gap-y-10 pt-16 md:grid-cols-4 lg:grid-cols-[1.7fr_1fr_1fr_1fr_1fr] lg:gap-10">
+        <div className="col-span-2 md:col-span-4 lg:col-span-1"><Logo /><p className="mt-4 text-soft">Smart Assignments for Smart Students.</p>
           <a href={chatLink(site)} target="_blank" rel="noreferrer" className="btn btn-white btn-sm mt-5"><WhatsappLogo size={20} weight="fill" /> {b?.phoneDisplay ?? '+91 63672 75051'}</a>
           {b?.email && <p className="mt-4"><a className="link" href={`mailto:${b.email}`}>{b.email}</a></p>}</div>
         {cols.map(([title, links]) => <nav key={title} aria-label={title}><h2 className="mb-2 text-[0.95rem] tracking-normal">{title}</h2><ul>{links.map(([to, l]) => <li key={to}><Link to={to} viewTransition className="inline-block py-1.5 text-soft hover:text-ink hover:underline hover:underline-offset-4">{l}</Link></li>)}</ul></nav>)}

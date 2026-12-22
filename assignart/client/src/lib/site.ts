@@ -7,7 +7,7 @@ export type Site = SitePayload;
 export type SiteService = Site['services'][number];
 
 /** In production the server puts this in the page, so there is no request and no layout jump. */
-const inlined = (() => { try { const t = document.getElementById('site-data')?.textContent; return t ? (JSON.parse(t) as Site) : undefined; } catch { return undefined; } })();
+const inlined = (() => { if (typeof document === 'undefined') return undefined; try { const t = document.getElementById('site-data')?.textContent; return t ? (JSON.parse(t) as Site) : undefined; } catch { return undefined; } })();
 const loadedAt = Date.now();
 
 export function useSite() {

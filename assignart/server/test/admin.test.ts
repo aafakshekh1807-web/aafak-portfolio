@@ -2,7 +2,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { admins, auditLogs, syncJobs } from '../src/db/schema.ts';
 import { upsertRow, uploadToDrive, type GoogleCall } from '../src/integrations/google.ts';
 import { processSyncQueue } from '../src/services/sync.ts';
-import { renderHtml, robotsTxt } from '../src/meta.ts';
+import { renderHtml, robotsTxt, sitemapXml } from '../src/meta.ts';
+import type { SitePayload } from '../src/routes/public.ts';
+import { PAGES } from '@assignart/shared';
 import { config } from '../src/config.ts';
 import { ADMIN, setup, type Ctx } from './helpers.ts';
 import { writeFile, mkdtemp } from 'node:fs/promises';
@@ -182,19 +184,38 @@ describe('Google sync (against a fake Google)', () => {
 });
 
 describe('SEO', () => {
-  const T = '<head><!--meta--></head>', site = (faqs: { q: string; a: string }[] = []) => ({ content: { faqs } });
+  const T = '<head><!--meta--></head><div id="root"><!--app--></div>', live = { siteUrl: 'https://shop.example', allowIndexing: true };
+  const site = (faqs: { q: string; a: string }[] = [], isSample = true) => ({
+    content: { faqs }, business: { whatsapp: '916367275051', email: '' }, serviceArea: { label: 'Jodhpur', center: { lat: 26.24, lng: 73.02 }, radiusKm: 30 },
+    services: [{ slug: 'practical-file', name: 'Practical file', forSchool: true, schoolMode: 'per_page', ratePaise: 1500, isSample }],
+  }) as unknown as SitePayload;
+  const as = async (c: Partial<typeof live>, run: () => void) => { const was = { siteUrl: config.siteUrl, allowIndexing: config.allowIndexing }; Object.assign(config, c); try { run(); } finally { Object.assign(config, was); } };
+  const graph = (html: string) => JSON.parse(/ld\+json">(.*?)<\/script>/s.exec(html)![1]!)['@graph'] as Record<string, unknown>[];
   it('stays out of search until a real domain is configured', () => {
     expect(renderHtml(T, '/pricing', site()).html).toContain('noindex');
     expect(renderHtml(T, '/pricing', site()).html).not.toContain('canonical');
     expect(robotsTxt()).toContain('Disallow: /\n');
   });
-  it('adds canonical and index tags once it is, but never for admin', () => {
-    const was = { s: config.siteUrl, a: config.allowIndexing };
-    config.siteUrl = 'https://shop.example'; config.allowIndexing = true;
+  it('adds canonical and index tags once it is, but never for admin', () => as(live, () => {
     expect(renderHtml(T, '/pricing/', site()).html).toContain('<link rel="canonical" href="https://shop.example/pricing">');
     expect(renderHtml(T, '/faqs', site([{ q: '</script>', a: 'b' }])).html).not.toContain('"</script>"');
     expect(renderHtml(T, '/admin/orders', site()).html).toContain('noindex');
     expect(renderHtml(T, '/nope', site())).toMatchObject({ status: 404 });
-    config.siteUrl = was.s; config.allowIndexing = was.a;
+  }));
+  it('gives each active service a page, and drops the page when the service is switched off', () => as(live, () => {
+    expect(renderHtml(T, '/services/practical-file', site(), '<h1>Drawn</h1>')).toMatchObject({ status: 200, html: expect.stringContaining('<div id="root"><h1>Drawn</h1></div>') });
+    expect(renderHtml(T, '/services/homework', site())).toMatchObject({ status: 404, html: expect.stringContaining('noindex') });
+    expect(sitemapXml(site())).toContain('<loc>https://shop.example/services/practical-file</loc>');
+    expect(sitemapXml(site())).not.toMatch(/homework|track|admin/);
+  }));
+  it('tells search engines a price only when it is the real one', () => as(live, () => {
+    const of = (sample: boolean) => graph(renderHtml(T, '/services/practical-file', site([], sample)).html);
+    expect(of(true).map((x) => x['@type'])).toEqual(['BreadcrumbList', 'Service', 'FAQPage']);
+    expect(of(true)[1]).not.toHaveProperty('offers');
+    expect(of(false)[1]).toMatchObject({ offers: { price: 15, priceCurrency: 'INR' } });
+  }));
+  it('has a title and description for every page that fits a search result', () => {
+    expect(new Set(PAGES.map((p) => p.title)).size).toBe(PAGES.length);
+    for (const p of PAGES) { expect(p.title.length, p.title).toBeLessThanOrEqual(70); expect(p.description.length, p.path).toBeLessThanOrEqual(165); }
   });
 });

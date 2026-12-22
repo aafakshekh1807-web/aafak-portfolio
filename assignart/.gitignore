@@ -8,3 +8,4 @@ storage
 *.log
 e2e/output
 .data
+dist-server/

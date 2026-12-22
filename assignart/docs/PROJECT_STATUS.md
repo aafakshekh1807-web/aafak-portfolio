@@ -4,7 +4,8 @@
 
 ## Implemented and tested
 
-- 14 public pages, 3D homepage with a still-image fallback, page titles and link previews, sitemap, robots
+- 19 public pages, one for each of five services, and a 3D homepage with a still-image fallback
+- Search: pages are drawn on the server, with titles, link previews, sitemap, robots and structured data. See [SEO.md](SEO.md)
 - Order form in four steps, saved in the tab as you type, checked again on the server
 - Page-wise pricing by work type, managed in the dashboard. Class never affects price
 - College and special work by quotation: send, accept, decline, replace
@@ -34,6 +35,7 @@ Nothing is half built. What is left is listed below.
 - Domain and hosting
 - Razorpay's written answer that they accept this type of business
 - Legal review of the Privacy, Terms and Refunds pages
+- A read through `shared/src/services.ts`: the words on the service pages describe how you work, so they must be true
 - Real student reviews, with permission. The section stays hidden until there is one
 
 ## Not implemented

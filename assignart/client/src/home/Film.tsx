@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import QuickOrder from './QuickOrder.tsx';
 import { gsap, useGSAP, useReducedMotion } from '../lib/motion.ts';
 import { useSite } from '../lib/site.ts';
-import { canRender3d } from '../scene/Stage.tsx';
+import { use3d } from '../scene/Stage.tsx';
 
 const PARTS = ['Cover', 'Index', 'Written work', 'Diagrams', 'Graphs'];
 const BEATS = {
@@ -46,7 +46,7 @@ function StillFilm() {
 /** One file, one take. Scroll turns it, takes it apart, writes a page and puts it back together. */
 export default function Film() {
   const root = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), tags = useRef<(HTMLElement | null)[]>([]), progress = useRef(0), film = useRef<{ wake(): void; destroy(): void } | null>(null);
-  const reduce = useReducedMotion(), [ok] = useState(canRender3d), [live, setLive] = useState(false), [failed, setFailed] = useState(false);
+  const reduce = useReducedMotion(), ok = use3d(), [live, setLive] = useState(false), [failed, setFailed] = useState(false);
   const moving = ok && !reduce && !failed;
 
   // The headline and photo paint first. The 3D code loads after, so it never delays reading.
@@ -77,7 +77,7 @@ export default function Film() {
   if (!moving) return <StillFilm />;
   const words = 'absolute inset-x-0 pointer-events-none';
   return (
-    <section ref={root} aria-label="How a file is made" className="relative h-[440svh] lg:h-[520svh]">
+    <section ref={root} aria-label="How a file is made" className="film relative h-[440svh] lg:h-[520svh]">
       <div className="sticky top-0 h-svh min-h-[38rem] overflow-hidden bg-wash">
         <div data-day className="hero-sky absolute inset-0" />
         <div data-night className="absolute inset-0 bg-black opacity-0" />

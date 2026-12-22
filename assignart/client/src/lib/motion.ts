@@ -7,9 +7,9 @@ import { useEffect, useSyncExternalStore } from 'react';
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 export { gsap, ScrollTrigger, useGSAP };
 
-const query = matchMedia('(prefers-reduced-motion: reduce)');
-export const reducedMotion = () => query.matches;
-export const useReducedMotion = () => useSyncExternalStore((cb) => { query.addEventListener('change', cb); return () => query.removeEventListener('change', cb); }, reducedMotion);
+const query = typeof matchMedia === 'undefined' ? null : matchMedia('(prefers-reduced-motion: reduce)'); // null while the server draws the page
+export const reducedMotion = () => query?.matches ?? false;
+export const useReducedMotion = () => useSyncExternalStore((cb) => { query?.addEventListener('change', cb); return () => query?.removeEventListener('change', cb); }, reducedMotion, () => false);
 
 let lenis: Lenis | null = null;
 /** Smooth wheel scrolling for mouse and trackpad. Touch keeps the phone's own scrolling. */

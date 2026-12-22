@@ -170,7 +170,7 @@ try {
   });
 
   // ---------- Every page, four widths, with an accessibility scan ----------
-  const PUBLIC = ['/', '/about', '/services', '/pricing', '/how-it-works', '/school', '/college', '/order', '/track', '/contact', '/faqs', '/privacy', '/terms', '/refunds', '/no-such-page'];
+  const PUBLIC = ['/', '/about', '/services', '/services/practical-file', '/services/project-report', '/pricing', '/how-it-works', '/school', '/college', '/order', '/track', '/contact', '/faqs', '/privacy', '/terms', '/refunds', '/no-such-page'];
   const ADMIN_PAGES = ['', '/orders', '/quotations', '/payments', '/locations', '/messages', '/students', '/files', '/analytics', '/activity', '/pricing', '/pricing/new', '/service-area', '/settings', '/content', '/templates', '/integrations', '/profile'].map((x) => `/admin${x}`);
   const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const sweep = async (width, height, urls, state) => {
@@ -186,6 +186,17 @@ try {
   await Promise.all([test('390 px: no sideways scroll, no axe violations', () => sweep(390, 844, PUBLIC)), test('1440 px: no sideways scroll, no axe violations', () => sweep(1440, 900, PUBLIC)), test('admin at 390 px', () => sweep(390, 844, ADMIN_PAGES, state))]);
   await Promise.all([test('340 px: no sideways scroll', () => sweep(340, 700, PUBLIC)), test('820 px: no sideways scroll', () => sweep(820, 1180, PUBLIC)), test('admin at 1440 px', () => sweep(1440, 900, ADMIN_PAGES, state))]);
 
+  await test('search engines get the full page without JavaScript, and React takes it over cleanly', async () => {
+    for (const [u, words] of [['/', ['Everything in its place.', 'From brief to doorstep.', '/services/practical-file']], ['/services/practical-file', ['Practical files, from aim to conclusion', 'What is usually inside', 'Will you make up my readings?']], ['/faqs', ['How is the price worked out?']]]) {
+      const r = await fetch(U + u), html = await r.text(); assert.equal(r.status, 200); assert.equal(html.match(/<h1/g)?.length, 1, `${u} has one h1`); for (const w of words) assert.ok(html.includes(w), `${u}: ${w}`);
+    }
+    assert.equal((await fetch(`${U}/services/nothing`)).status, 404);
+    const moved = await fetch(`${U}/pricing/?a=1`, { redirect: 'manual' }); assert.deepEqual([moved.status, moved.headers.get('location')], [301, '/pricing?a=1']);
+    const sly = await fetch(`${U}//example.com/`, { redirect: 'manual' }); assert.ok(!sly.headers.get('location')?.startsWith('//'));
+    // Every internal link leads somewhere.
+    const seen = new Set(['/']); for (const u of seen) { const r = await fetch(U + u); assert.equal(r.status, 200, u); for (const [, h] of (await r.text()).matchAll(/href="(\/[a-z][^"?#]*)/g)) if (!h.includes('.')) seen.add(h); } assert.ok(seen.size >= 19, `${seen.size} pages linked`);
+    const c = await browser.newContext({ viewport: { width: 1280, height: 800 } }), p = watch(await c.newPage(), 'motion'); for (const u of PUBLIC) { await p.goto(U + u); await p.locator('h1').first().waitFor(); await p.waitForTimeout(150); } await c.close();
+  });
   await test('no page threw an error or logged one', async () => assert.deepEqual([...new Set(problems)], []));
   await test('signing out closes the dashboard', async () => { await admin.goto(`${U}/admin`); await admin.getByRole('button', { name: 'Sign out' }).click(); await admin.getByRole('heading', { name: 'Admin sign in' }).waitFor(); assert.equal((await adminCtx.request.get(`${U}/api/admin/orders`)).status(), 401); });
 } finally {
