@@ -5,7 +5,7 @@
 ## Implemented and tested
 
 - 14 public pages, 3D homepage with a still-image fallback, page titles and link previews, sitemap, robots
-- Order form with all steps, saved in the tab as you type, checked again on the server
+- Order form in four steps, saved in the tab as you type, checked again on the server
 - Page-wise pricing by work type, managed in the dashboard. Class never affects price
 - College and special work by quotation: send, accept, decline, replace
 - File upload with progress, removal, and type and size checks

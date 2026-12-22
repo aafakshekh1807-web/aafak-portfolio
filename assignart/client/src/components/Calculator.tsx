@@ -29,19 +29,25 @@ export function PriceLines({ b }: { b: PriceBreakdown }) {
 
 const week = () => new Date(Date.now() + 7 * 86_400_000).toISOString();
 
-export function Calculator() {
+/** The server's price for school work, asked for once the visitor stops changing the numbers. */
+export function useEstimate(slug: string, pages: number, material: boolean) {
   const { data: site, error, refetch } = useSite();
   const services = (site?.services ?? []).filter((s) => s.forSchool && s.schoolMode === 'per_page');
-  const [slug, setSlug] = useState(''), [pages, setPages] = useState(20), [material, setMaterial] = useState(false), [asked, setAsked] = useState(20);
-  const [deadline] = useState(week);
+  const [asked, setAsked] = useState(pages), [deadline] = useState(week);
   useEffect(() => { const t = setTimeout(() => setAsked(pages), 160); return () => clearTimeout(t); }, [pages]);
-  const service = services.find((s) => s.slug === (slug || 'practical-file')) ?? services[0];
+  const service = services.find((s) => s.slug === slug) ?? services[0];
   const estimate = useQuery({
     queryKey: ['estimate', service?.id, asked, material], enabled: Boolean(service), placeholderData: keepPreviousData, staleTime: 60_000,
     queryFn: ({ signal }) => api<{ breakdown: PriceBreakdown | null; isSample: boolean }>('/pricing/estimate', { signal, body: { serviceId: service!.id, audience: 'school', pages: asked, quantity: 1, deadline, materialBy: material ? 'assignart' : 'student', chargeIds: [], deliveryMethod: 'delivery' } }),
   });
+  return { services, service, estimate, ready: Boolean(site), error, refetch };
+}
+
+export function Calculator() {
+  const [slug, setSlug] = useState('practical-file'), [pages, setPages] = useState(20), [material, setMaterial] = useState(false);
+  const { services, service, estimate, ready, error, refetch } = useEstimate(slug, pages, material);
   if (error) return <LoadError error={error} retry={refetch} />;
-  if (site && !service) return <div className="tile p-7"><h3 className="text-2xl">Every order gets its own quotation right now</h3><p className="mt-2 text-soft">Send us your brief and we will reply with a price. You pay only if you accept it.</p><ButtonLink to="/order" className="mt-6">Send your brief</ButtonLink></div>;
+  if (ready && !service) return <div className="tile p-7"><h3 className="text-2xl">Every order gets its own quotation right now</h3><p className="mt-2 text-soft">Send us your brief and we will reply with a price. You pay only if you accept it.</p><ButtonLink to="/order" className="mt-6">Send your brief</ButtonLink></div>;
   const b = estimate.data?.breakdown;
   return (
     <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.1fr]">

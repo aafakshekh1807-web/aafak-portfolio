@@ -65,20 +65,18 @@ const student = async (opts = {}) => { const c = await browser.newContext({ view
 const box = (p, name) => p.getByRole('textbox', { name, exact: typeof name === 'string' });
 const next = async (p) => { const h = await p.locator('h1').innerText(); await p.getByRole('button', { name: 'Continue' }).click(); await p.waitForFunction((x) => document.querySelector('h1')?.innerText !== x, h); };
 
-/** Fills the ten steps. Returns the order ID. */
+/** Fills the four steps. Returns the order ID. */
 async function order(p, { college, files = [], method, phone, delivery = true, before }) {
   await p.goto(`${U}/order`);
-  await p.getByRole('radio', { name: college ? /College/ : /School/ }).check(); await next(p);
-  await p.getByRole('radio', { name: /Practical file/ }).check(); await next(p);
+  await p.getByRole('radio', { name: college ? /College/ : /School/ }).check(); await p.getByRole('radio', { name: /Practical file/ }).check();
   if (college) { await box(p, 'College name').fill('Test College'); await box(p, 'Course').fill('BCA'); await box(p, 'Semester or year').fill('Semester 3'); } else await p.getByRole('radio', { name: '11', exact: true }).check();
-  await box(p, 'Subject').fill('Physics'); await p.getByRole('radio', { name: 'Handwritten' }).check(); await p.getByRole('button', { name: 'In a week' }).click(); await next(p);
-  await box(p, 'Title').fill('Refraction through a prism'); await box(p, 'What is the work about?').fill('Ten experiments with aim, apparatus and observations.'); await p.getByRole('spinbutton', { name: 'Pages' }).fill('24'); await p.getByRole('radio', { name: /I will give them/ }).check(); await next(p);
+  await box(p, 'Subject').fill('Physics'); await next(p);
+  await box(p, 'Title').fill('Refraction through a prism'); await box(p, 'What is the work about?').fill('Ten experiments with aim, apparatus and observations.'); await p.getByRole('spinbutton', { name: 'Pages' }).fill('24');
   if (files.length) { await p.locator('input[type=file]').setInputFiles(files); await p.getByText('uploaded').first().waitFor(); }
-  await next(p);
-  await box(p, 'Student name').fill('Asha Test'); await box(p, 'Mobile number').fill(phone); await p.getByRole('checkbox', { name: /I am 18/ }).check(); await next(p);
+  await p.getByRole('radio', { name: 'Handwritten' }).check(); await p.getByRole('button', { name: 'In a week' }).click(); await p.getByRole('radio', { name: /I will give them/ }).check(); await next(p);
   if (delivery) { await p.getByRole('radio', { name: /Deliver it/ }).check(); await box(p, 'Full address').fill('12 Test Lane, Sardarpura'); await box(p, 'Pincode').fill('342003'); } else await p.getByRole('radio', { name: /I will collect it/ }).check();
-  await next(p); await before?.(p); await p.getByRole('button', { name: 'Continue' }).isEnabled(); await next(p);
-  if (method) { await p.getByRole('radio', { name: method }).check(); await next(p); }
+  await box(p, 'Student name').fill('Asha Test'); await box(p, 'Mobile number').fill(phone); await p.getByRole('checkbox', { name: /I am 18/ }).check(); await next(p); await before?.(p);
+  if (method) { await p.getByRole('button', { name: 'Place order' }).click(); await p.getByText('Choose how you want to pay').waitFor(); await p.getByRole('radio', { name: method }).check(); }
   await p.getByRole('button', { name: college ? 'Send for quotation' : 'Place order' }).click();
   await p.waitForURL(/\/order\/confirmed\//); await p.getByText('Save this order ID').waitFor();
   return p.url().split('/').pop();

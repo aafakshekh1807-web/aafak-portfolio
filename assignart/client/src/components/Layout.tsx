@@ -1,4 +1,4 @@
-import { List, WhatsappLogo, X } from '@phosphor-icons/react';
+import { House, List, Package, Plus, Tag, WhatsappLogo, X } from '@phosphor-icons/react';
 import { NOT_FOUND_META, PAGES } from '@assignart/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
@@ -42,7 +42,7 @@ function Nav() {
             {NAV.map(([to, label]) => <li key={to}><NavLink to={to} viewTransition className={({ isActive }) => `rounded-full px-3.5 py-2 text-[0.95rem] transition-opacity ${isActive ? 'font-semibold' : 'opacity-75 hover:opacity-100'}`}>{label}</NavLink></li>)}
           </ul>
           <div className="flex items-center gap-1.5">
-            {pathname !== '/order' && <ButtonLink to="/order" small className="!min-h-9 !px-4">Order now</ButtonLink>}
+            {pathname !== '/order' && <ButtonLink to="/order" small className={`!min-h-9 !px-4 ${pathname.startsWith('/order') || pathname === '/track' ? '' : 'max-lg:!hidden'}`}>Order now</ButtonLink>}
             <button type="button" className="-mr-2 grid size-11 place-items-center lg:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>{open ? <X size={24} /> : <List size={24} />}</button>
           </div>
         </nav>
@@ -58,7 +58,24 @@ function Nav() {
   );
 }
 
-function Footer() {
+/** On a phone the main places stay under the thumb, like in an app. */
+function TabBar() {
+  const { pathname } = useLocation(), { data: site } = useSite();
+  const tab = 'flex h-14 flex-col items-center justify-center gap-0.5 text-[0.75rem] font-medium';
+  const link = (to: string, label: string, I: typeof House) => { const on = pathname === to; return <li><Link to={to} viewTransition aria-current={on ? 'page' : undefined} className={`${tab} ${on ? 'text-blue' : 'text-soft'}`}><I size={24} weight={on ? 'fill' : 'regular'} />{label}</Link></li>; };
+  return (
+    <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <ul className="mx-auto grid max-w-lg grid-cols-5 items-center px-1">
+        {link('/', 'Home', House)}{link('/pricing', 'Prices', Tag)}
+        <li><Link to="/order" viewTransition className="group flex h-14 flex-col items-center justify-center gap-0.5 text-[0.75rem] font-semibold text-blue"><span className="grid h-7 w-12 place-items-center rounded-full bg-blue text-white transition-transform group-active:scale-95"><Plus size={18} weight="bold" /></span>Order</Link></li>
+        {link('/track', 'Track', Package)}
+        <li><a href={chatLink(site)} target="_blank" rel="noreferrer" className={`${tab} text-[#0f6d3c]`}><WhatsappLogo size={24} weight="fill" />Chat</a></li>
+      </ul>
+    </nav>
+  );
+}
+
+function Footer({ bar, focus }: { bar: boolean; focus: boolean }) {
   const { data: site } = useSite();
   const b = site?.business;
   const cols: [string, [string, string][]][] = [
@@ -67,7 +84,7 @@ function Footer() {
     ['Policies', [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/refunds', 'Refunds and cancellation']]],
   ];
   return (
-    <footer id="footer" className="bg-wash text-[0.95rem]">
+    <footer id="footer" className={`bg-wash text-[0.95rem] ${bar ? 'max-lg:pb-16' : ''} ${focus ? 'max-lg:hidden' : ''}`}>
       <div className="wrap grid grid-cols-2 gap-x-6 gap-y-10 pt-16 md:grid-cols-[1.7fr_1fr_1fr_1fr] md:gap-12">
         <div className="col-span-2 md:col-span-1"><Logo /><p className="mt-4 text-soft">Smart Assignments for Smart Students.</p>
           <a href={chatLink(site)} target="_blank" rel="noreferrer" className="btn btn-white btn-sm mt-5"><WhatsappLogo size={20} weight="fill" /> {b?.phoneDisplay ?? '+91 63672 75051'}</a>
@@ -107,8 +124,9 @@ export default function Layout() {
       <a href="#main" className="btn btn-ink btn-sm fixed left-4 top-3 z-[60] -translate-y-24 focus:translate-y-0">Skip to content</a>
       <Nav />
       <main id="main" tabIndex={-1} className="outline-none"><Outlet /></main>
-      <Footer />
-      {!form && !atFooter && <a href={chatLink(site)} target="_blank" rel="noreferrer" aria-label="Chat with AssignArt on WhatsApp" className="btn fixed bottom-5 right-5 z-40 size-13 !p-0 shadow-[0_6px_24px_rgb(0_0_0/0.18)]" style={{ '--face': '#17874d', '--over': '#0f6d3c' } as React.CSSProperties}><WhatsappLogo size={27} weight="fill" /></a>}
+      <Footer bar={!form} focus={pathname === '/order'} />
+      {!form && <TabBar />}
+      {!form && !atFooter && <a href={chatLink(site)} target="_blank" rel="noreferrer" aria-label="Chat with AssignArt on WhatsApp" className="btn fixed bottom-5 right-5 z-40 size-13 max-lg:!hidden !p-0 shadow-[0_6px_24px_rgb(0_0_0/0.18)]" style={{ '--face': '#17874d', '--over': '#0f6d3c' } as React.CSSProperties}><WhatsappLogo size={27} weight="fill" /></a>}
     </>
   );
 }

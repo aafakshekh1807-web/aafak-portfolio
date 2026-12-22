@@ -37,7 +37,7 @@ function Bar() {
   const track = (i: number) => { const s = samples.filter((x) => x.phone.startsWith('90000000'))[i]!; setAccess({ ref: s.ref, token: s.ref }); setOpen(false); void router.navigate('/').then(() => setTimeout(() => go('/track'), 150)); }; // leave first, so the tracking page starts fresh
   const item = 'block w-full rounded-xl px-3 py-2.5 text-left font-medium hover:bg-wash';
   return (
-    <div className="fixed bottom-4 left-4 z-[70] max-w-[calc(100vw-7rem)]">
+    <div className="fixed bottom-4 left-4 max-lg:bottom-[5.2rem] z-[70] max-w-[calc(100vw-7rem)]">
       {msg && <p role="status" className="mb-3 max-w-sm rounded-2xl bg-ink px-4 py-3 font-semibold text-white shadow-xl">{msg}</p>}
       {open && <div className="mb-3 w-72 max-w-full rounded-2xl bg-white p-2 ring-1 ring-black/10 shadow-xl">
         <button type="button" className={item} onClick={() => go('/')}>Website</button><button type="button" className={item} onClick={() => go('/order')}>Place a test order</button>

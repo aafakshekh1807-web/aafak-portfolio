@@ -1,6 +1,6 @@
 # Design system
 
-**Idea:** the finished file is the product, so it is shown like one. One realistic 3D practical file on clean white, grey and black. Scrolling turns it, takes it apart, writes a page and closes it again. Very little text, one message per screen.
+**Idea:** the finished file is the product, so it is shown like one. A fan of realistic 3D files stands beside a quick price box, so a visitor can see a price and order from the first screen. Scrolling brings the blue file forward, takes it apart, writes a page and closes it again.
 
 ## Colour (`client/src/styles.css`)
 
@@ -13,7 +13,7 @@
 | blue | `#1a4fe0` | The only action colour: buttons, links, progress |
 | marigold, green, red | see the file | Status only, always with words next to them |
 
-The other colours on the site come from the file covers, one per service.
+The other colours come from the file covers, one per service. Each service keeps its pale tint everywhere (`tintOf` in `components/ServiceGrid.tsx`).
 
 ## Type
 
@@ -23,13 +23,16 @@ Inter, self-hosted. Headings are semibold and tight, body text is regular. Kalam
 
 - **Buttons** are pills. `Button`, `ButtonLink` in `components/ui.tsx`.
 - **Tiles** are large rounded panels in wash or white.
+- **Quick order** (`home/QuickOrder.tsx`): work, pages, price and Order in one box. The price comes from the server.
+- **Tab bar** on phones: Home, Prices, Order, Track, Chat. It is hidden in the order form, where the total and Continue button take its place.
+- **Order form**: four steps, Work, Details, Delivery, Confirm.
 - **Fields** always have a visible label. Errors appear under the field in words.
 - **Dialog, Notice, Toggle** in `components/ui.tsx` and `admin/kit.tsx`.
 
 ## Motion
 
 - `home/Film.tsx` pins the first section and plays `scene/film.ts` by scroll position. It runs backwards too.
-- The file in the service list and price calculator can be dragged to turn it. In the calculator it gets thicker as pages are added.
+- The file in the price calculator can be dragged to turn it. In the calculator it gets thicker as pages are added.
 - Page changes use the browser's own view transitions where supported.
 - With "reduce motion" on, the film becomes four still pictures with the same words. Stills are also used with data saver on or without WebGL 2.
 

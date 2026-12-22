@@ -49,7 +49,7 @@ export function Choice({ name, value, checked, onChange, title, detail, icon, ty
       <input type={type} name={name} value={value} checked={checked} onChange={onChange} />
       {icon}
       <span className="min-w-0 flex-1"><span className="block font-semibold leading-tight">{title}</span>{detail && <span className="mt-0.5 block text-[0.95rem] leading-snug text-soft">{detail}</span>}</span>
-      {checked && <CheckCircle size={24} weight="fill" className="pop shrink-0 text-blue" />}
+      {checked && <CheckCircle size={24} weight="fill" className="choice-tick pop shrink-0 text-blue" />}
     </label>
   );
 }

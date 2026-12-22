@@ -6,7 +6,7 @@ import { Calculator } from '../components/Calculator.tsx';
 import Faqs from '../components/Faqs.tsx';
 import PageHead from '../components/PageHead.tsx';
 import { Button, ButtonLink, Field, Loading, LoadError, Notice } from '../components/ui.tsx';
-import { priceLabel } from '../home/Lineup.tsx';
+import ServiceGrid from '../components/ServiceGrid.tsx';
 import Steps from '../home/Steps.tsx';
 import { api, ApiError } from '../lib/api.ts';
 import { chatLink, useSite, type SiteService } from '../lib/site.ts';
@@ -36,27 +36,10 @@ export function About() {
   );
 }
 
-function ServiceRows({ filter }: { filter?: (s: SiteService) => boolean }) {
-  const { data: site, error, refetch } = useSite();
-  if (error) return <LoadError error={error} retry={refetch} />;
-  if (!site) return <Loading label="Loading services" />;
-  return (
-    <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {site.services.filter(filter ?? (() => true)).map((s) => (
-        <li key={s.id} className="flex flex-col rounded-[1.75rem] bg-wash p-7">
-          <img src={stillOf(s.slug)} alt="" loading="lazy" width={900} height={1000} className="mx-auto h-48 w-auto sm:h-60" />
-          <h3 className="mt-5 text-[1.65rem]">{s.name}</h3><p className="mt-2 text-soft">{s.description}</p>
-          <div className="mt-auto pt-5"><p className="mb-4 font-medium">{priceLabel(s)}</p><ButtonLink to={`/order?service=${s.slug}`} small>Order this</ButtonLink></div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export const Services = () => (
   <>
     <PageHead image="files" title="Every kind of file, one place to order" lead="Pick the closest match. If nothing fits, choose Something else and describe it." />
-    <section className="wrap py-20 sm:py-24"><ServiceRows /></section>
+    <section className="wrap py-20 sm:py-24"><ServiceGrid full /></section>
     <Close title="Not sure which one it is? Start anyway" />
   </>
 );
@@ -108,7 +91,7 @@ export const School = () => (
       <div><h2 className="h-section">Five classes, one price list</h2><p className="lead mt-4 text-soft">We ask for your class so the work suits your syllabus. It does not change what you pay.</p></div>
       <ul className="flex justify-between gap-2 border-y border-line py-8" aria-label="Classes we serve">{SCHOOL_CLASSES.map((c) => <li key={c} className="display text-[clamp(2.6rem,6vw,5rem)] leading-none">{c}</li>)}</ul>
     </section>
-    <section><div className="wrap py-20"><h2 className="h-section mb-10">What you can order</h2><ServiceRows filter={(s) => s.forSchool} /></div></section>
+    <section><div className="wrap py-20"><h2 className="h-section mb-10">What you can order</h2><ServiceGrid full audience="school" /></div></section>
     <section className="wrap grid gap-10 py-20 lg:grid-cols-2"><h2 className="h-section">Ordering if you are under 18</h2><div className="lead grid gap-4 text-soft"><p>Please ask a parent or guardian before you place an order. The form asks you to confirm that they agree.</p><p>Parents can message us on WhatsApp at any point with questions about an order.</p></div></section>
     <Close title="Send the page your teacher gave you" to="/order?for=school" />
   </>
@@ -119,7 +102,7 @@ export const College = () => (
     <PageHead image="head-college" title="College briefs get a proper read" lead="Share the course, the guidelines and the deadline. We send a quotation with each part priced separately."><ButtonLink to="/order?for=college">Ask for a quotation</ButtonLink></PageHead>
     <section className="wrap py-20 sm:py-28"><h2 className="h-section mb-10 max-w-[16ch]">How a quotation works</h2>
       <ol className="grid gap-8 md:grid-cols-3">{[['You ask', 'Fill in the order form. There is nothing to pay when you submit it.'], ['We price it', 'Your quotation appears on your order page with every line, the total and the date it is valid until.'], ['You decide', 'Accept it and choose how to pay, or decline it and tell us what to change.']].map(([t, b], i) => <li key={t} className="rounded-[1.75rem] bg-wash p-7"><h3 className="text-[1.65rem]"><span className="text-soft">{i + 1}.</span> {t}</h3><p className="mt-2 text-soft">{b}</p></li>)}</ol></section>
-    <section><div className="wrap py-20"><h2 className="h-section mb-10">What you can order</h2><ServiceRows filter={(s) => s.forCollege} /></div></section>
+    <section><div className="wrap py-20"><h2 className="h-section mb-10">What you can order</h2><ServiceGrid full audience="college" /></div></section>
     <Close title="Attach the guidelines, we will take it from there" to="/order?for=college" label="Ask for a quotation" />
   </>
 );
