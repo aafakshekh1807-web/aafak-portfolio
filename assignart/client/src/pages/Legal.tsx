@@ -4,7 +4,7 @@ import { chatLink, useSite } from '../lib/site.ts';
 
 const Doc = ({ title, lead, children }: { title: string; lead: string; children: ReactNode }) => {
   const { data: site } = useSite();
-  return <><PageHead tone="wash" title={title} lead={lead} /><article className="wrap prose !mx-auto pb-24 pt-6">{children}<h2>Contact</h2><p>Message us on <a className="link" href={chatLink(site)} target="_blank" rel="noreferrer">WhatsApp at {site?.business.phoneDisplay ?? '+91 63672 75051'}</a>{site?.business.email && <> or email <a className="link" href={`mailto:${site.business.email}`}>{site.business.email}</a></>}.</p></article></>;
+  return <><PageHead title={title} lead={lead} /><article className="wrap prose !mx-auto pb-24 pt-6">{children}<h2>Contact</h2><p>Message us on <a className="link" href={chatLink(site)} target="_blank" rel="noreferrer">WhatsApp at {site?.business.phoneDisplay ?? '+91 63672 75051'}</a>{site?.business.email && <> or email <a className="link" href={`mailto:${site.business.email}`}>{site.business.email}</a></>}.</p></article></>;
 };
 
 export const Privacy = () => (

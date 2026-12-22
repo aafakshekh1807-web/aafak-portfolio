@@ -34,10 +34,10 @@ export const Table = ({ head, children, label }: { head: ReactNode[]; children: 
   <div className="tile relative overflow-x-auto" tabIndex={0} role="region" aria-label={label}><table className="table"><thead><tr>{head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead><tbody>{children}</tbody></table></div>
 );
 
-const TONE: Record<OrderStatus, string> = { received: 'bg-blue', under_review: 'bg-marigold', quotation_sent: 'bg-marigold', payment_pending: 'bg-marigold', confirmed: 'bg-indigo', in_progress: 'bg-indigo', quality_check: 'bg-indigo', ready: 'bg-green', out_for_delivery: 'bg-green', delivered: 'bg-green-dark', cancelled: 'bg-red' };
+const TONE: Record<OrderStatus, string> = { received: 'bg-blue', under_review: 'bg-marigold', quotation_sent: 'bg-marigold', payment_pending: 'bg-marigold', confirmed: 'bg-ink', in_progress: 'bg-ink', quality_check: 'bg-ink', ready: 'bg-green', out_for_delivery: 'bg-green', delivered: 'bg-green-dark', cancelled: 'bg-red' };
 const Badge = ({ dot, children }: { dot: string; children: ReactNode }) => <span className="inline-flex items-center gap-2 whitespace-nowrap font-semibold"><span aria-hidden className={`size-2.5 rounded-full ${dot}`} />{children}</span>;
 export const StatusBadge = ({ s }: { s: OrderStatus }) => <Badge dot={TONE[s]}>{ORDER_STATUS_LABEL[s]}</Badge>;
-export const PayBadge = ({ s }: { s: PaymentState }) => <Badge dot={{ unpaid: 'bg-line', pending_verification: 'bg-marigold', partially_paid: 'bg-sky', paid: 'bg-green-dark' }[s]}>{PAYMENT_STATE_LABEL[s]}</Badge>;
+export const PayBadge = ({ s }: { s: PaymentState }) => <Badge dot={{ unpaid: 'bg-line', pending_verification: 'bg-marigold', partially_paid: 'bg-blue', paid: 'bg-green-dark' }[s]}>{PAYMENT_STATE_LABEL[s]}</Badge>;
 export const RECORD_LABEL: Record<string, string> = { created: 'Started', pending_verification: 'To verify', pending_collection: 'To collect', paid: 'Received', failed: 'Failed', rejected: 'Rejected' };
 
 /** Filters live in the URL, so a filtered list can be bookmarked and survives Back. */
@@ -65,7 +65,7 @@ export function Rupees({ value, onChange, ...rest }: Omit<ComponentProps<'input'
 }
 export const Toggle = ({ label, hint, checked, onChange, disabled }: { label: ReactNode; hint?: ReactNode; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) => (
   <label className={`relative flex items-start justify-between gap-5 py-2 ${disabled ? 'opacity-60' : ''}`}><span><span className="font-semibold">{label}</span>{hint && <span className="block text-[0.95rem] text-soft">{hint}</span>}</span>
-    <input type="checkbox" role="switch" className="peer absolute inset-0 size-full cursor-pointer opacity-0" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} /><span aria-hidden className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-lg transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue ${checked ? 'bg-blue' : 'bg-[#8795bd]'}`}><span className={`absolute left-1 top-1 size-5 rounded-md bg-white transition-transform ${checked ? 'translate-x-5' : ''}`} /></span></label>
+    <input type="checkbox" role="switch" className="peer absolute inset-0 size-full cursor-pointer opacity-0" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} /><span aria-hidden className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue ${checked ? 'bg-blue' : 'bg-[#86868b]'}`}><span className={`absolute left-1 top-1 size-5 rounded-full bg-white transition-transform ${checked ? 'translate-x-5' : ''}`} /></span></label>
 );
 
 export const zodErrors = (schema: z.ZodType, v: unknown): Record<string, string> => { const r = schema.safeParse(v); const out: Record<string, string> = {}; if (!r.success) for (const i of r.error.issues) out[i.path.join('.')] ??= i.message; return out; };

@@ -16,8 +16,8 @@ export default function Overview() {
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Stat big to="/admin/orders?status=received" label="New orders" value={o.orders.new} tone="bg-blue text-white" />
             <Stat big to="/admin/payments?status=pending_verification" label="Payments to verify" value={o.payments.toVerify} tone="bg-marigold" />
-            <Stat big to="/admin/payments?status=pending_collection" label="Cash to collect" value={formatPaise(o.payments.toCollectPaise)} tone="bg-pink" />
-            <Stat big to="/admin/payments?status=paid" label="Money received" value={formatPaise(o.payments.revenuePaise)} tone="bg-green" />
+            <Stat big to="/admin/payments?status=pending_collection" label="Cash to collect" value={formatPaise(o.payments.toCollectPaise)} tone="bg-pale" />
+            <Stat big to="/admin/payments?status=paid" label="Money received" value={formatPaise(o.payments.revenuePaise)} tone="bg-ink text-white" />
           </div>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
             <Stat to="/admin/orders" label="All orders" value={o.orders.total} /><Stat to="/admin/orders" label="Waiting" value={o.orders.pending} /><Stat to="/admin/orders" label="In progress" value={o.orders.inProgress} /><Stat to="/admin/orders?status=delivered" label="Delivered" value={o.orders.completed} /><Stat to="/admin/orders?status=cancelled" label="Cancelled" value={o.orders.cancelled} />

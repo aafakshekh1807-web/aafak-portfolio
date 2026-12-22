@@ -5,11 +5,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { StudentOrderView } from '../../../server/src/services/orders.ts';
 import { PriceLines } from '../components/Calculator.tsx';
 import { Button, Dialog, Loading, LoadError, Notice } from '../components/ui.tsx';
-import { Plane } from '../home/Flight.tsx';
 import { api, ApiError } from '../lib/api.ts';
 import { bytes, dateOnly, dateTime, longDate } from '../lib/dates.ts';
 import { gsap, reducedMotion } from '../lib/motion.ts';
 import { chatLink, useSite } from '../lib/site.ts';
+import { stillOf } from '../scene/Stage.tsx';
 import { bearer, type Access } from './access.ts';
 import { EMPTY_PLACE, type PlaceDraft } from './draft.ts';
 import PayPanel from './PayPanel.tsx';
@@ -25,23 +25,12 @@ const SAYS: Record<OrderStatus, string> = {
 };
 const flowOf = (o: OrderData): OrderStatus[] => ['received', 'under_review', ...(o.pricingMode === 'quotation' ? ['quotation_sent' as const, 'payment_pending' as const] : []), 'confirmed', 'in_progress', 'quality_check', 'ready', ...(o.deliveryMethod === 'delivery' ? ['out_for_delivery' as const] : []), 'delivered'];
 
-/** The order flies from desk to door; the plane sits at the current step. */
+/** One line from order to delivery, filled up to the current step. */
 function Route({ o }: { o: OrderData }) {
-  const plane = useRef<SVGSVGElement>(null), line = useRef<SVGPathElement>(null);
-  const flow = flowOf(o), at = o.status === 'payment_pending' && !flow.includes('payment_pending') ? 1 : flow.indexOf(o.status), done = Math.max(0, at) / (flow.length - 1);
-  useEffect(() => {
-    const p = line.current!, len = p.getTotalLength(), place = (v: number) => {
-      const a = p.getPointAtLength(v * len), b = p.getPointAtLength(Math.min(1, v + 0.01) * len), c = v > 0.985 ? p.getPointAtLength(0.975 * len) : a, d = v > 0.985 ? a : b;
-      gsap.set(plane.current, { left: `${a.x / 10}%`, top: `${(a.y / 150) * 100}%`, xPercent: -50, yPercent: -50, rotation: (Math.atan2(d.y - c.y, d.x - c.x) * 180) / Math.PI });
-      p.style.strokeDasharray = `${v * len} ${len}`;
-    };
-    const s = { v: reducedMotion() ? done : 0 };
-    place(s.v);
-    const t = gsap.to(s, { v: done, duration: reducedMotion() ? 0 : 1.6, delay: 0.25, ease: 'power2.inOut', onUpdate: () => place(s.v) });
-    return () => { t.kill(); };
-  }, [done]);
-  const path = 'M40 118 C 220 20, 330 20, 480 84 S 800 140, 960 34';
-  return <div aria-hidden className="relative aspect-[1000/150] w-full"><svg viewBox="0 0 1000 150" className="absolute inset-0 size-full overflow-visible"><path d={path} fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="6" strokeLinecap="round" strokeDasharray="1 18" /><path ref={line} d={path} fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" /></svg><svg ref={plane} viewBox="-30 -30 70 60" className="absolute w-[9%] min-w-12 max-w-24 overflow-visible"><Plane /></svg></div>;
+  const flow = flowOf(o), at = o.status === 'payment_pending' && !flow.includes('payment_pending') ? 1 : flow.indexOf(o.status), done = Math.max(0.02, at / (flow.length - 1));
+  const [fill, setFill] = useState(reducedMotion() ? done : 0);
+  useEffect(() => { const id = requestAnimationFrame(() => setFill(done)); return () => cancelAnimationFrame(id); }, [done]);
+  return <div aria-hidden className="mt-8 h-1.5 overflow-hidden rounded-full bg-pale"><div className="h-full origin-left rounded-full bg-blue transition-transform duration-1000 ease-in-out" style={{ transform: `scaleX(${fill})` }} /></div>;
 }
 
 function Steps({ o }: { o: OrderData }) {
@@ -72,7 +61,7 @@ function Quotation({ o, access, update }: { o: OrderData; access: Access; update
     <section aria-label="Quotation" className="tile p-5 sm:p-7">
       <h2 className="text-2xl">Your quotation</h2>{q.message && <p className="mt-2 whitespace-pre-wrap">{q.message}</p>}
       <div className="mt-4"><PriceLines b={{ lines: q.lines.map((l) => ({ kind: 'additional', ...l })) } as any} /></div>
-      <div className="mt-4 flex items-end justify-between border-t-2 border-dashed border-line pt-4"><span className="font-semibold">Total</span><span className="display text-5xl">{formatPaise(q.totalPaise)}</span></div>
+      <div className="mt-4 flex items-end justify-between border-t border-line pt-4"><span className="font-semibold">Total</span><span className="display text-5xl">{formatPaise(q.totalPaise)}</span></div>
       {q.expired ? <Notice tone="warn" className="mt-4">This quotation ended on {dateOnly(q.validUntil)}. <a className="link" href={chatLink(site, `Hi AssignArt, please send a new quotation for ${o.ref}.`)} target="_blank" rel="noreferrer">Ask for a new one</a></Notice>
         : <><p className="mt-3 text-soft">Valid until {dateOnly(q.validUntil)}.</p><div className="mt-5 flex flex-wrap gap-3"><Button busy={busy === 'yes'} disabled={Boolean(busy)} onClick={() => answer(true)}>Accept {formatPaise(q.totalPaise)}</Button><Button tone="white" disabled={Boolean(busy)} onClick={() => setSure(true)}>Decline</Button></div></>}
       {error && <Notice tone="error" className="mt-4">{error}</Notice>}
@@ -113,14 +102,17 @@ export function OrderView({ access, onLost, children }: { access: Access; onLost
   if (error && !o) return <div className="wrap pb-24 pt-36">{!expired && <LoadError error={error} retry={refetch} />}</div>;
   if (!o) return <div className="pt-36"><Loading label="Opening your order" /></div>;
   const update = (v: OrderData) => cache.setQueryData(key, v);
-  const tone = o.status === 'delivered' ? 'bg-green' : o.status === 'cancelled' ? 'bg-pink' : 'bg-sky';
+  const tone = o.status === 'delivered' ? 'bg-green-wash' : o.status === 'cancelled' ? 'bg-pink-wash' : 'bg-white';
+  const slug = site?.services.find((s) => s.name === o.serviceName)?.slug ?? 'other';
   return (
     <>
-      <section className={`overflow-hidden ${tone}`}><div className="wrap pb-10 pt-32 sm:pt-36">
+      <section className={`overflow-hidden ${tone}`}><div className="wrap pb-12 pt-28 sm:pt-32">
         {children?.(o)}
+        <div className="flex items-end justify-between gap-8"><div>
         <p className="font-semibold">Order <span className="num select-all">{o.ref}</span></p>
         <h1 aria-live="polite" className="h-page mt-2">{o.status === 'payment_pending' ? 'Payment pending' : o.status === 'ready' && o.deliveryMethod === 'collection' ? 'Ready to collect' : ORDER_STATUS_LABEL[o.status]}</h1><p className="lead mt-4 max-w-[46ch]">{o.status === 'cancelled' ? [...o.history].reverse().find((h) => h.to === 'cancelled')?.note || SAYS.cancelled : o.status === 'ready' && o.deliveryMethod === 'collection' ? 'Your file is ready. We will message you where to collect it.' : SAYS[o.status]}</p>
-        {o.status !== 'cancelled' && <div className="mt-6"><Route o={o} /></div>}
+        </div><img src={stillOf(slug)} alt="" width={900} height={1000} className="-mb-2 hidden h-56 w-auto md:block" /></div>
+        {o.status !== 'cancelled' && <Route o={o} />}
       </div></section>
       <div className="bg-wash"><div className="wrap grid items-start gap-6 pb-24 pt-10 lg:grid-cols-[1fr_22rem] lg:gap-8">
         <div className="grid min-w-0 gap-6">
@@ -132,9 +124,9 @@ export function OrderView({ access, onLost, children }: { access: Access; onLost
         <div className="grid gap-6">
           <section className="tile p-5 sm:p-6"><h2 className="text-xl">{o.workTitle}</h2><dl className="mt-3 divide-y divide-line"><Row label="Service">{o.serviceName}</Row><Row label="Subject">{o.subject}</Row>{o.classLevel ? <Row label="Class">{o.classLevel}</Row> : o.course && <Row label="Course">{o.course}, {o.semester}</Row>}<Row label="Work type">{WORK_FORMAT_LABEL[o.workFormat]}</Row><Row label="Pages">{o.pages}{o.quantity > 1 && ` × ${o.quantity}`}</Row><Row label="Deadline">{longDate(o.deadline)}</Row></dl>
             {o.files.length > 0 && <div className="mt-3 border-t border-line pt-3"><h3 className="mb-1 text-base font-semibold tracking-normal">Your files</h3><ul>{o.files.map((f, i) => <li key={i} className="flex justify-between gap-4 text-[0.95rem]"><span className="truncate">{f.name}</span><span className="num shrink-0 text-soft">{bytes(f.size)}</span></li>)}</ul></div>}
-            {o.priceBreakdown && <div className="mt-4 border-t-2 border-dashed border-line pt-4"><PriceLines b={o.priceBreakdown} /><p className="mt-2 flex justify-between font-bold"><span>Total</span><span className="num">{formatPaise(o.totalPaise!)}</span></p></div>}</section>
+            {o.priceBreakdown && <div className="mt-4 border-t border-line pt-4"><PriceLines b={o.priceBreakdown} /><p className="mt-2 flex justify-between font-bold"><span>Total</span><span className="num">{formatPaise(o.totalPaise!)}</span></p></div>}</section>
           <Address o={o} access={access} update={update} />
-          <a className="btn btn-white" href={chatLink(site, `Hi AssignArt, I have a question about order ${o.ref}.`)} target="_blank" rel="noreferrer"><WhatsappLogo size={24} weight="fill" className="text-[#17a35c]" />Ask about this order</a>
+          <a className="btn btn-white" href={chatLink(site, `Hi AssignArt, I have a question about order ${o.ref}.`)} target="_blank" rel="noreferrer"><WhatsappLogo size={24} weight="fill" className="text-green-dark" />Ask about this order</a>
         </div>
       </div></div>
     </>

@@ -29,7 +29,7 @@ function MapBox({ apiKey, center, radiusKm, value, onPick }: { apiKey: string; c
     loadMaps(apiKey).then(({ Map, Circle }) => {
       if (gone || !box.current) return;
       map.current = new Map(box.current, { center: value ?? center, zoom: value ? 17 : 12, disableDefaultUI: true, zoomControl: true, gestureHandling: 'greedy', clickableIcons: false });
-      new Circle({ map: map.current, center, radius: radiusKm * 1000, strokeColor: '#1f5eff', strokeWeight: 2, fillOpacity: 0.04, fillColor: '#1f5eff', clickable: false });
+      new Circle({ map: map.current, center, radius: radiusKm * 1000, strokeColor: '#1a4fe0', strokeWeight: 2, fillOpacity: 0.04, fillColor: '#1a4fe0', clickable: false });
     }, () => setFailed(true));
     return () => { gone = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps

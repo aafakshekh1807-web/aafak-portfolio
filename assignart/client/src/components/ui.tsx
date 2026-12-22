@@ -1,7 +1,6 @@
 import { CheckCircle, Info, SpinnerGap, WarningCircle, X } from '@phosphor-icons/react';
 import { cloneElement, useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
-import { gsap, reducedMotion } from '../lib/motion.ts';
 
 type Tone = 'blue' | 'ink' | 'white' | 'marigold' | 'red';
 const cls = (tone: Tone, small?: boolean, extra = '') => `btn ${tone === 'blue' ? '' : `btn-${tone}`} ${small ? 'btn-sm' : ''} ${extra}`;
@@ -13,17 +12,8 @@ export function Button({ tone = 'blue', small, busy, className, children, disabl
     </button>
   );
 }
-export function ButtonLink({ tone = 'blue', small, className, magnetic, ...rest }: LinkProps & { tone?: Tone; small?: boolean; magnetic?: boolean }) {
-  const wrap = useRef<HTMLSpanElement>(null);
-  const link = <Link viewTransition {...rest} className={cls(tone, small, className)} />;
-  if (!magnetic) return link;
-  // The pull is on a wrapper so it never fights the button's own press animation.
-  const move = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse' || reducedMotion()) return;
-    const r = wrap.current!.getBoundingClientRect();
-    gsap.to(wrap.current, { x: (e.clientX - r.left - r.width / 2) * 0.22, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.3, ease: 'power3.out' });
-  };
-  return <span ref={wrap} className="inline-flex" onPointerMove={move} onPointerLeave={() => gsap.to(wrap.current, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.4)' })}>{link}</span>;
+export function ButtonLink({ tone = 'blue', small, className, ...rest }: LinkProps & { tone?: Tone; small?: boolean }) {
+  return <Link viewTransition {...rest} className={cls(tone, small, className)} />;
 }
 
 /** Label, hint and error wired to one control. */
@@ -58,14 +48,14 @@ export function Choice({ name, value, checked, onChange, title, detail, icon, ty
       {/* onClick as well, so picking the already selected card still moves on */}
       <input type={type} name={name} value={value} checked={checked} onChange={onChange} />
       {icon}
-      <span className="min-w-0 flex-1"><span className="block font-bold leading-tight">{title}</span>{detail && <span className="mt-0.5 block text-[0.95rem] leading-snug text-soft">{detail}</span>}</span>
+      <span className="min-w-0 flex-1"><span className="block font-semibold leading-tight">{title}</span>{detail && <span className="mt-0.5 block text-[0.95rem] leading-snug text-soft">{detail}</span>}</span>
       {checked && <CheckCircle size={24} weight="fill" className="pop shrink-0 text-blue" />}
     </label>
   );
 }
 
 export function Notice({ tone = 'info', children, className = '' }: { tone?: 'info' | 'error' | 'good' | 'warn'; children: ReactNode; className?: string }) {
-  const look = { info: ['bg-pale', <Info key="i" size={22} weight="fill" className="text-blue" />], error: ['bg-pink-wash', <WarningCircle key="i" size={22} weight="fill" className="text-red" />], good: ['bg-green-wash', <CheckCircle key="i" size={22} weight="fill" className="text-green-dark" />], warn: ['bg-marigold-wash', <WarningCircle key="i" size={22} weight="fill" className="text-marigold-dark" />] }[tone] as [string, ReactNode];
+  const look = { info: ['bg-blue-wash', <Info key="i" size={22} weight="fill" className="text-blue" />], error: ['bg-pink-wash', <WarningCircle key="i" size={22} weight="fill" className="text-red" />], good: ['bg-green-wash', <CheckCircle key="i" size={22} weight="fill" className="text-green-dark" />], warn: ['bg-marigold-wash', <WarningCircle key="i" size={22} weight="fill" className="text-marigold-dark" />] }[tone] as [string, ReactNode];
   return <div role={tone === 'error' ? 'alert' : undefined} className={`flex gap-3 rounded-2xl px-4 py-3.5 ${look[0]} ${className}`}><span className="mt-0.5 shrink-0">{look[1]}</span><div className="min-w-0 flex-1">{children}</div></div>;
 }
 export function Loading({ label = 'Loading' }: { label?: string }) {

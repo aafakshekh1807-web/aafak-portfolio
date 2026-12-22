@@ -1,11 +1,10 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { useEffect, useSyncExternalStore } from 'react';
 
-gsap.registerPlugin(useGSAP, ScrollTrigger, MotionPathPlugin);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 export { gsap, ScrollTrigger, useGSAP };
 
 const query = matchMedia('(prefers-reduced-motion: reduce)');

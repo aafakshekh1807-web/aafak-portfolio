@@ -15,9 +15,9 @@ const patch = `const IMG=${JSON.stringify(imgs)};for(const[C,p]of[[HTMLImageElem
 const safe = (s) => s.replaceAll('</script', '<\\/script').replaceAll('<!--', '<\\!--');
 const html = `<!DOCTYPE html>
 <html lang="en-IN"><head><meta charset="utf-8"><title>AssignArt website preview</title>
-<meta name="claude:search" content="Clickable preview of the AssignArt website for student assignments, practical files and project reports in Jodhpur. Blue 3D city made of books and pencils. Browse the pages, place a test order, track sample orders and open the admin dashboard. All orders are samples.">
+<meta name="claude:search" content="Clickable preview of the AssignArt website for student assignments, practical files and project reports in Jodhpur. Clean white and black pages in the style of a product launch, with a blue 3D practical file that turns, opens and is written as you scroll. Browse the pages, place a test order, track sample orders and open the admin dashboard. All orders are samples.">
 <meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style></head>
-<body><div id="root"><p style="font:600 18px system-ui;padding:40vh 24px;text-align:center;color:#0b1b4d">Opening AssignArt</p></div>
+<body><div id="root"><p style="font:600 18px system-ui;padding:40vh 24px;text-align:center;color:#1d1d1f">Opening AssignArt</p></div>
 <script>${safe(patch)}</script><script type="module">${safe(js)}</script></body></html>`;
 writeFileSync(out, html);
 console.log(`${out} ${(html.length / 1e6).toFixed(1)} MB`);

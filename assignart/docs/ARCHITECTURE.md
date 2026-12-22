@@ -20,7 +20,7 @@ server/src
   integrations/  razorpay, maps, google
   db/            schema and connection          migrations/  SQL, applied at start
 client/src
-  home/ pages/   public pages                   scene/      the 3D city
+  home/ pages/   public pages                   scene/      the 3D file
   order/         order form, payment, tracking  admin/      dashboard
 e2e/run.mjs   browser tests
 scripts/      re-renders the still images in client/public/img from the 3D models
@@ -31,7 +31,7 @@ scripts/      re-renders the still images in client/public/img from the 3D model
 | Part | Choice | Reason |
 |---|---|---|
 | Website | React 19, Vite, Tailwind 4, React Router | Fast build, code split per page |
-| 3D and motion | Three.js with React Three Fiber, GSAP, Lenis | The 3D code loads only on the homepage, after the headline |
+| 3D and motion | Three.js, GSAP, Lenis | The 3D code loads after the page, and only where a 3D file is on screen |
 | API | Express 5, Zod | The same Zod schema validates in the browser and on the server |
 | Database | PostgreSQL with Drizzle | Plain SQL migrations, typed queries. PGlite gives the same engine in development with nothing installed |
 

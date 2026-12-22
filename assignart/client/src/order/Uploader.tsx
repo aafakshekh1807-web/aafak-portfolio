@@ -42,7 +42,7 @@ export default function Uploader({ files, onChange, max = UPLOAD_MAX_FILES, onBu
   return (
     <div>
       {!full && <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}
-        className={`relative flex cursor-pointer flex-col items-center gap-1 rounded-3xl border-[3px] border-dashed px-6 py-9 text-center transition-all duration-200 focus-within:border-blue ${over ? 'scale-[1.02] border-blue bg-pale' : 'border-[#a9bfe8] bg-wash hover:border-blue'}`}>
+        className={`relative flex cursor-pointer flex-col items-center gap-1 rounded-3xl border border-dashed px-6 py-9 text-center transition-[transform,border-color,background-color] duration-200 focus-within:border-blue ${over ? 'scale-[1.01] border-blue bg-blue-wash' : 'border-[#a1a1a6] bg-wash hover:border-blue'}`}>
         <FileArrowUp size={52} weight="fill" className={`text-blue transition-transform duration-300 ease-spring ${over ? '-translate-y-2 scale-110' : ''}`} />
         <span className="mt-1 text-lg font-bold">{over ? 'Drop to upload' : 'Choose files or drop them here'}</span>
         <span className="text-[0.95rem] text-soft">{kinds}, up to 15 MB each</span>

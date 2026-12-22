@@ -49,7 +49,7 @@ function Slip({ d, site, total, quoted }: { d: Draft; site: Site; total: number 
   const shown = rows.filter((r): r is [string, string] => Boolean(r[1]));
   return (
     <aside aria-label="Order summary" className="sticky top-28 hidden self-start lg:block">
-      <div className="rounded-3xl bg-white p-6 shadow-[0_18px_40px_rgb(11_27_77/0.13)]" style={{ backgroundImage: 'repeating-linear-gradient(transparent 0 35px, #dfeaff 35px 37px)', backgroundPosition: '0 26px' }}>
+      <div className="rounded-[1.75rem] bg-white p-7">
         <h2 className="text-xl">Your order so far</h2>
         <dl className="mt-3">{shown.map(([k, v]) => <div key={k} className="pop flex h-[37px] items-center justify-between gap-5"><dt className="text-soft">{k}</dt><dd className="truncate font-semibold">{v}</dd></div>)}</dl>
         {shown.length === 0 && <p className="flex h-[37px] items-center text-soft">Your answers will show up here.</p>}
@@ -138,7 +138,7 @@ export default function OrderPage() {
     who: () => (
       <Group legend={<span className="sr-only">Student type</span>} error={errors['academic.audience']}>
         <div className="grid gap-4 sm:grid-cols-2">{([['school', 'School', 'Classes 8 to 12. See the price straight away.', Backpack], ['college', 'College', 'Any course. We send you a quotation.', GraduationCap]] as const).map(([v, t, x, I]) => (
-          <Choice key={v} name="audience" value={v} checked={d.audience === v} className="!flex-col !items-start !p-6" icon={<I size={64} weight="fill" className={v === 'school' ? 'text-green-dark' : 'text-pink-dark'} />} title={<span className="display text-3xl">{t}</span>} detail={x}
+          <Choice key={v} name="audience" value={v} checked={d.audience === v} className="!flex-col !items-start !p-6" icon={<I size={52} weight="light" className="text-blue" />} title={<span className="display text-3xl">{t}</span>} detail={x}
             onChange={() => { const keep = site.services.find((s) => s.id === d.serviceId), ok = keep && (v === 'college' ? keep.forCollege : keep.forSchool); set({ audience: v, ...(ok ? {} : { serviceId: '', chargeIds: [] }) }); }} />))}</div>
       </Group>),
     service: () => (
@@ -154,7 +154,7 @@ export default function OrderPage() {
         <Field label="Subject" error={errors['work.subject']}><input className="field" placeholder="For example, Physics" {...text('subject')} /></Field>
         <Group legend="Work type" error={errors['work.workFormat']}><div className="grid gap-3 sm:grid-cols-2">{WORK_FORMATS.map((f) => <Choice key={f} name="format" value={f} checked={d.workFormat === f} onChange={() => set({ workFormat: f })} title={WORK_FORMAT_LABEL[f]} />)}</div></Group>
         <div><Field label="When do you need it?" hint={`At least ${site.business.minimumNoticeHours} hours from now, Indian time.`} error={errors['work.deadline']}><input className="field" type="datetime-local" min={toIstLocal(new Date(Date.now() + site.business.minimumNoticeHours * 3_600_000))} {...text('deadline')} /></Field>
-          <div className="mt-3 flex flex-wrap gap-2">{([[3, 'In 3 days'], [7, 'In a week'], [14, 'In 2 weeks']] as const).map(([n, l]) => <button key={n} type="button" aria-pressed={d.deadline === inDays(n)} onClick={() => set({ deadline: inDays(n) })} className={`min-h-11 rounded-xl border-2 px-4 font-semibold ${d.deadline === inDays(n) ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:border-ink'}`}>{l}</button>)}</div></div>
+          <div className="mt-3 flex flex-wrap gap-2">{([[3, 'In 3 days'], [7, 'In a week'], [14, 'In 2 weeks']] as const).map(([n, l]) => <button key={n} type="button" aria-pressed={d.deadline === inDays(n)} onClick={() => set({ deadline: inDays(n) })} className={`min-h-11 rounded-full border px-4 font-medium transition-colors ${d.deadline === inDays(n) ? 'border-ink bg-ink text-white' : 'border-[#c7c7cc] bg-white hover:border-ink'}`}>{l}</button>)}</div></div>
       </div>),
     work: () => (
       <div className="grid gap-6">
@@ -191,7 +191,7 @@ export default function OrderPage() {
     price: () => quoted ? (
       <div className="grid gap-5"><p className="lead">We will read your brief and send a quotation to your order page. You owe nothing until you accept it.</p><Notice>Keep your order ID safe. With it and your mobile number you can open the quotation, accept it or decline it.</Notice></div>
     ) : quote.isError ? <LoadError error={quote.error} retry={quote.refetch} /> : !quote.data?.breakdown ? <Loading label="Working out the price" /> : (
-      <div className="grid gap-5"><div className="tile p-6"><PriceLines b={quote.data.breakdown} /><div className="mt-4 flex items-end justify-between border-t-2 border-dashed border-line pt-4"><span className="font-semibold">Total</span><span className="display text-5xl">{formatPaise(quote.data.breakdown.totalPaise)}</span></div></div>
+      <div className="grid gap-5"><div className="tile p-6"><PriceLines b={quote.data.breakdown} /><div className="mt-4 flex items-end justify-between border-t border-line pt-4"><span className="font-semibold">Total</span><span className="display text-5xl">{formatPaise(quote.data.breakdown.totalPaise)}</span></div></div>
         {service!.minPages > Number(d.pages) && <Notice>You asked for {d.pages} {d.pages === '1' ? 'page' : 'pages'}. {service!.name} has a minimum charge of {service!.minPages} pages.</Notice>}
         {quote.data.isSample && <Notice tone="warn"><strong>This uses a sample rate.</strong> AssignArt has not set its final prices yet.</Notice>}
         {area?.status === 'unverified' && <Notice>We will confirm by phone that your address is inside our delivery area.</Notice>}</div>),
@@ -211,7 +211,7 @@ export default function OrderPage() {
       return (
         <div className="grid gap-4">
           {sections.map(([t, id, c]) => <section key={t} className="tile px-5 py-4 sm:px-6"><div className="flex items-center justify-between"><h3 className="text-xl">{t}</h3><button type="button" className="link py-1" aria-label={`Change ${t.toLowerCase()}`} onClick={() => go(flow.findIndex((s) => s.id === id))}>Change</button></div><dl className="mt-1 divide-y divide-line">{c}</dl></section>)}
-          <section className="rounded-3xl bg-ink p-6 text-white"><h3 className="text-xl">{quoted ? 'Price by quotation' : 'Price and payment'}</h3>
+          <section className="rounded-[1.75rem] bg-ink p-7 text-white"><h3 className="text-xl">{quoted ? 'Price by quotation' : 'Price and payment'}</h3>
             {quoted ? <p className="mt-2 text-pale">Nothing to pay now. We will send you a quotation first.</p> : quote.data?.breakdown ? <div className="mt-3 [&_.text-soft]:text-pale"><PriceLines b={quote.data.breakdown} /><div className="mt-3 flex items-end justify-between border-t border-white/25 pt-3"><span>{d.paymentMethod && PAYMENT_METHOD_LABEL[d.paymentMethod]}</span><span className="display text-4xl">{formatPaise(quote.data.breakdown.totalPaise)}</span></div></div> : quote.isError ? <div className="mt-3 text-ink"><LoadError error={quote.error} retry={quote.refetch} /></div> : <p className="mt-2">Working out the price</p>}</section>
         </div>);
     },
@@ -223,7 +223,7 @@ export default function OrderPage() {
       <div className="wrap grid gap-10 pb-28 pt-28 lg:grid-cols-[1fr_21rem] lg:gap-14">
         <form noValidate className="min-w-0" onSubmit={(e) => { e.preventDefault(); if (busy || uploading) return; void (last ? submit() : next()); }}>
           <nav aria-label="Order progress"><p className="mb-2 font-semibold text-soft">Step {index + 1} of {flow.length}: {step.name}</p>
-            <ol className="flex gap-1.5">{flow.map((s, i) => <li key={s.id} className="flex-1"><button type="button" disabled={i >= index} onClick={() => go(i)} aria-label={`${s.name}${i < index ? ', done, go back' : i === index ? ', current step' : ''}`} aria-current={i === index ? 'step' : undefined} className="group block w-full py-2 disabled:cursor-default"><span className={`block h-3 rounded-md transition-colors duration-300 ${i < index ? 'bg-blue group-hover:bg-blue-dark' : i === index ? 'bg-marigold' : 'bg-line'}`} /></button></li>)}</ol></nav>
+            <ol className="flex gap-1.5">{flow.map((s, i) => <li key={s.id} className="flex-1"><button type="button" disabled={i >= index} onClick={() => go(i)} aria-label={`${s.name}${i < index ? ', done, go back' : i === index ? ', current step' : ''}`} aria-current={i === index ? 'step' : undefined} className="group block w-full py-2 disabled:cursor-default"><span className={`block h-1.5 rounded-full transition-colors duration-300 ${i < index ? 'bg-blue group-hover:bg-blue-dark' : i === index ? 'bg-ink' : 'bg-line'}`} /></button></li>)}</ol></nav>
           <div key={step.id} className="pop mt-6"><h1 ref={heading} tabIndex={-1} className="h-section mb-8 outline-none">{step.id === 'price' && quoted ? 'We will price this for you' : step.title}</h1>{body[step.id]()}</div>
           {fail && <Notice tone="error" className="mt-6"><p>{fail.message}</p>{['OUTSIDE_AREA', 'INTERNAL', 'ORDERS_PAUSED'].includes(fail.code) && <a className="link" href={chatLink(site)} target="_blank" rel="noreferrer">Ask us on WhatsApp</a>}{fail.code === 'OUTSIDE_AREA' && <button type="button" className="link ml-4" onClick={() => { set({ deliveryMethod: 'collection' }); setErrors({}); }}>Collect it instead</button>}</Notice>}
           <div className="mt-9 flex flex-wrap items-center gap-4">

@@ -1,12 +1,14 @@
-import { Star } from '@phosphor-icons/react';
+import { LockKey, MapPin, WhatsappLogo } from '@phosphor-icons/react';
+import { useRef } from 'react';
 import { Calculator } from '../components/Calculator.tsx';
 import Faqs from '../components/Faqs.tsx';
 import { ButtonLink } from '../components/ui.tsx';
-import Features from '../home/Features.tsx';
-import Flight from '../home/Flight.tsx';
-import Hero, { CityStill } from '../home/Hero.tsx';
-import Shelf from '../home/Shelf.tsx';
-import { useSite } from '../lib/site.ts';
+import Film from '../home/Film.tsx';
+import Lineup from '../home/Lineup.tsx';
+import Steps from '../home/Steps.tsx';
+import Words from '../home/Words.tsx';
+import { gsap, useGSAP, useReducedMotion } from '../lib/motion.ts';
+import { chatLink, useSite } from '../lib/site.ts';
 
 const WHY = [
   ['Same work, same price', 'A Class 8 file and a Class 12 file with the same pages cost the same.'],
@@ -16,38 +18,51 @@ const WHY = [
 ];
 
 export function Reviews() {
-  const { data: site } = useSite();
-  const list = site?.content.testimonials ?? [];
-  if (!list.length) return (
-    <div className="flex flex-col items-start gap-5 rounded-[1.8rem] border-2 border-dashed border-[#a9bfe8] p-7 sm:flex-row sm:items-center sm:p-10">
-      <Star aria-hidden size={58} weight="fill" className="shrink-0 text-marigold" />
-      <div><h2 className="text-3xl">Student reviews will go here</h2><p className="mt-2 max-w-[56ch] text-soft">We are new, so there are none yet. We will only publish reviews from real students who agree to share them.</p></div>
-    </div>
+  const { data: site } = useSite(), list = site?.content.testimonials ?? [];
+  if (!list.length) return <div className="max-w-2xl"><h2 className="h-section">Reviews, once we have earned them</h2><p className="lead mt-4 text-soft">We are new, so there are none yet. We will only publish reviews from real students who agree to share them.</p></div>;
+  return <><h2 className="h-section mb-10">What students say</h2><ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{list.map((t) => <li key={t.name + t.quote} className="rounded-[1.75rem] bg-wash p-7"><blockquote className="lead">“{t.quote}”</blockquote><p className="mt-4 font-semibold">{t.name}</p>{t.detail && <p className="text-soft">{t.detail}</p>}</li>)}</ul></>;
+}
+
+/** The college report comes forward out of the dark as you scroll. */
+function CollegeBand() {
+  const root = useRef<HTMLElement>(null), reduce = useReducedMotion();
+  useGSAP(() => {
+    if (reduce) return;
+    gsap.fromTo('img', { scale: 0.8, yPercent: 12 }, { scale: 1.06, yPercent: -4, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
+  }, { scope: root, dependencies: [reduce] });
+  return (
+    <section ref={root} data-nav="dark" className="on-dark overflow-hidden bg-black text-white"><div className="wrap grid items-center gap-4 pb-10 pt-24 lg:grid-cols-[1.1fr_1fr] lg:py-16">
+      <div><h2 className="h-section max-w-[12ch]">College work? Get a quotation first.</h2><p className="lead mt-5 max-w-[38ch] text-mist">College briefs are too different for one rate. Tell us your course, attach the guidelines, and we will read them before we price them.</p><ButtonLink to="/order?for=college" tone="white" className="mt-8">Ask for a quotation</ButtonLink></div>
+      <img src="/img/file-project-report.webp" alt="" loading="lazy" width={900} height={1000} className="mx-auto w-full max-w-[34rem]" />
+    </div></section>
   );
-  return <><h2 className="h-section mb-10">What students say</h2><ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{list.map((t) => <li key={t.name + t.quote} className="tile p-6"><blockquote className="lead">“{t.quote}”</blockquote><p className="mt-4 font-bold">{t.name}</p>{t.detail && <p className="text-soft">{t.detail}</p>}</li>)}</ul></>;
 }
 
 export default function Home() {
+  const { data: site } = useSite();
+  const card = 'flex min-h-72 flex-col justify-between rounded-[1.75rem] p-7';
   return (
     <>
-      <Hero />
-      <section className="wrap pb-24 pt-16 sm:pb-32"><h2 className="h-section mb-10 max-w-[16ch]">What do you need made?</h2><Shelf /></section>
-      <section className="on-dark bg-blue text-white"><div className="wrap py-20 sm:py-28"><h2 className="h-section mb-12 max-w-[14ch] lg:mb-2">From brief to doorstep</h2><Flight /></div></section>
-      <section className="wrap py-20 sm:py-28"><h2 className="h-section mb-10 max-w-[18ch]">Made for busy student weeks</h2><Features /></section>
-      <section className="bg-marigold"><div className="wrap py-20 sm:py-28"><h2 className="h-section max-w-[15ch]">Priced by the page, never by your class</h2><p className="lead mb-9 mt-4 max-w-[46ch]">Choose the work and slide to your page count. This is the same calculation the order form uses.</p><Calculator /></div></section>
-      <section className="bg-pink"><div className="wrap grid items-center gap-10 py-20 sm:py-24 lg:grid-cols-[1.2fr_1fr]">
-        <div><h2 className="h-section max-w-[14ch]">College work? Get a quotation first</h2><p className="lead mt-4 max-w-[44ch]">College briefs are too different for one rate. Tell us your course, attach the guidelines, and we will read them before we price them.</p><ButtonLink to="/order?for=college" tone="ink" className="mt-8" magnetic>Ask for a quotation</ButtonLink></div>
-        <img src="/img/obj-files.webp" alt="" loading="lazy" width={900} height={760} className="bob mx-auto w-full max-w-md" />
-      </div></section>
-      <section className="wrap grid gap-12 py-20 sm:py-28 lg:grid-cols-[1fr_1.35fr]">
-        <h2 className="h-section lg:sticky lg:top-28 lg:self-start">Why students can trust us with it</h2>
-        <ul className="grid gap-x-10 gap-y-9 sm:grid-cols-2">{WHY.map(([t, b]) => <li key={t} className="border-t-4 border-ink pt-4"><h3 className="text-2xl">{t}</h3><p className="mt-2 text-soft">{b}</p></li>)}</ul>
+      <Film />
+      <section className="wrap py-28 sm:py-44"><Words>Files need neat pages, labelled diagrams, the right sections and a deadline that does not move. We take care of all four.</Words></section>
+      <section className="wrap pb-28 sm:pb-40"><h2 className="h-section mb-10 text-center sm:mb-14">What do you need made?</h2><Lineup /></section>
+      <section className="pb-28 sm:pb-40"><h2 className="h-section wrap mb-10 sm:mb-14">From brief to doorstep.</h2><Steps /></section>
+      <section className="bg-wash"><div className="wrap py-24 sm:py-36"><div className="mb-12 text-center sm:mb-16"><h2 className="h-section mx-auto max-w-[17ch]">Priced by the page. Never by your class.</h2><p className="lead mx-auto mt-5 max-w-[42ch] text-soft">Slide to your page count and watch the file fill up. The order form uses this same calculation.</p></div><Calculator /></div></section>
+      <CollegeBand />
+      <section className="wrap py-28 sm:py-40">
+        <h2 className="h-section mb-12 max-w-[16ch] sm:mb-16">Why you can trust us with it.</h2>
+        <ul className="grid gap-x-14 gap-y-10 sm:grid-cols-2">{WHY.map(([t, b]) => <li key={t} className="border-t border-line pt-6"><h3 className="text-[1.65rem]">{t}</h3><p className="lead mt-2 max-w-[36ch] text-soft">{b}</p></li>)}</ul>
+        <ul className="mt-16 grid gap-5 lg:grid-cols-3">
+          <li className={`${card} bg-ink text-white`}><LockKey aria-hidden size={44} weight="light" /><div><h3 className="text-2xl">Your files stay private</h3><p className="mt-2 text-mist">Only the signed-in AssignArt team can open what you upload.</p></div></li>
+          <li className={`${card} bg-wash`}><MapPin aria-hidden size={44} weight="light" /><div><h3 className="text-2xl">Moved? Change the address</h3><p className="mt-2 text-soft">Send a new one any time before your order is out for delivery.</p></div></li>
+          <li className={`${card} bg-wash`}><WhatsappLogo aria-hidden size={44} weight="light" /><div><h3 className="text-2xl">A person on WhatsApp</h3><p className="mb-5 mt-2 text-soft">Ask before you order, or after.</p><a href={chatLink(site)} target="_blank" rel="noreferrer" className="btn btn-ink btn-sm">Start a chat</a></div></li>
+        </ul>
       </section>
-      <section className="wrap pb-20 sm:pb-28"><Reviews /></section>
-      <section className="bg-wash"><div className="wrap grid gap-10 py-20 sm:py-28 lg:grid-cols-[1fr_1.6fr]"><div><h2 className="h-section">Questions, answered</h2><ButtonLink to="/faqs" tone="white" small className="mt-6">All questions</ButtonLink></div><Faqs limit={5} /></div></section>
-      <section className="relative overflow-hidden bg-[linear-gradient(#ff8fae,#ffd0a8_55%)]">
-        <div className="wrap relative z-10 pt-24 text-center sm:pt-28"><h2 className="h-page mx-auto max-w-[13ch]">Get it off your desk</h2><p className="lead mx-auto mt-4 max-w-[40ch] font-medium">The form takes a few minutes, and your answers stay put if you go back a step.</p><ButtonLink to="/order" tone="ink" className="mt-8" magnetic>Place an order</ButtonLink></div>
-        <CityStill dusk className="relative -mt-8 h-[26rem] w-full object-cover object-bottom sm:-mt-20 sm:h-[38rem]" />
+      <section className="wrap pb-28 sm:pb-40"><Reviews /></section>
+      <section className="wrap grid gap-10 pb-28 sm:pb-40 lg:grid-cols-[1fr_1.6fr]"><div><h2 className="h-section">Questions, answered.</h2><ButtonLink to="/faqs" tone="white" small className="mt-6">All questions</ButtonLink></div><Faqs limit={5} /></section>
+      <section className="overflow-hidden bg-[linear-gradient(#fff,#f5f5f7_30%)] text-center">
+        <div className="wrap pt-10"><h2 className="h-page">Get it off your desk.</h2><p className="lead mx-auto mt-5 max-w-[40ch] text-soft">The form takes a few minutes, and your answers stay put if you go back a step.</p><ButtonLink to="/order" className="mt-8">Place an order</ButtonLink></div>
+        <img src="/img/files.webp" alt="" loading="lazy" width={1800} height={680} className="mx-auto w-full max-w-5xl max-sm:-ml-[45%] max-sm:w-[190%] max-sm:max-w-none" />
       </section>
     </>
   );
