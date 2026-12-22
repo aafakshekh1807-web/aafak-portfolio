@@ -24,6 +24,10 @@
 | Google Sheets copy | Service account, sheet ID |
 | Google Drive copy | Service account, Shared Drive folder ID |
 
+## In progress
+
+Nothing is half built. What is left is listed below.
+
 ## Needs a decision or information from the owner
 
 - Real prices, UPI ID, email, opening hours, full address

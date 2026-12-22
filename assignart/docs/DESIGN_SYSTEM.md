@@ -41,3 +41,14 @@ Everything is built in code in `scene/kit.ts`. There are no model downloads. Pix
 ## Words
 
 Short, plain sentences. Say what happens next. No claims we cannot prove: no invented student counts, ratings or reviews.
+
+## Design references
+
+The look is original. No layout, artwork or component was copied from a reference site.
+
+| Reference | Status |
+|---|---|
+| GSAP | Used, for scroll and entrance motion |
+| React Bits, 60fps, Landdding | Homepages viewed after the design was built, as a comparison. Nothing taken. Most of the pictures on 60fps and Landdding did not load in the build environment |
+| Modulify, Motionin, Footer.design, Trickle, MotionSites | Not viewed: not reachable from the build environment |
+| shadcn/ui, Magic UI, Aceternity and the other component libraries in the brief | Not installed. The site needs about a dozen small parts, and building them kept one style and a smaller download |
