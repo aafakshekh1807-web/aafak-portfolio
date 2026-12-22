@@ -76,3 +76,12 @@ Run one copy of the app only. Rate limits and the sync worker live in that proce
 - [Integrations](docs/INTEGRATIONS.md): Razorpay, Google, WhatsApp, step by step
 - [Testing](docs/TESTING.md): what was run and what it showed
 - [Project status](docs/PROJECT_STATUS.md): what works, what is unverified, what is missing
+
+## Shareable preview
+
+`client/preview/` builds one HTML file with the whole website and a stand-in backend, for showing people the design. Nothing in it is saved, sent or charged.
+
+```bash
+NODE_ENV=test npx tsx client/preview/capture.ts      # sample orders, made on the real backend
+node client/preview/build.mjs preview.html
+```
