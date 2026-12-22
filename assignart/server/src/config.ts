@@ -23,7 +23,7 @@ export const config = {
   port: Number(env('PORT') || 4000),
   databaseUrl: env('DATABASE_URL'),
   databaseSsl: env('DATABASE_SSL') === 'true',
-  pgliteDir: path.resolve(serverRoot, '../.data/pglite'),
+  pgliteDir: path.resolve(serverRoot, '..', env('PGLITE_DIR') || '.data/pglite'),
   secret: sessionSecret,
   siteUrl,
   /** Indexing stays off until a real domain is set and this is switched on. */

@@ -182,19 +182,19 @@ describe('Google sync (against a fake Google)', () => {
 });
 
 describe('SEO', () => {
-  const T = '<head><!--meta--></head>';
+  const T = '<head><!--meta--></head>', site = (faqs: { q: string; a: string }[] = []) => ({ content: { faqs } });
   it('stays out of search until a real domain is configured', () => {
-    expect(renderHtml(T, '/pricing', []).html).toContain('noindex');
-    expect(renderHtml(T, '/pricing', []).html).not.toContain('canonical');
+    expect(renderHtml(T, '/pricing', site()).html).toContain('noindex');
+    expect(renderHtml(T, '/pricing', site()).html).not.toContain('canonical');
     expect(robotsTxt()).toContain('Disallow: /\n');
   });
   it('adds canonical and index tags once it is, but never for admin', () => {
     const was = { s: config.siteUrl, a: config.allowIndexing };
     config.siteUrl = 'https://shop.example'; config.allowIndexing = true;
-    expect(renderHtml(T, '/pricing/', []).html).toContain('<link rel="canonical" href="https://shop.example/pricing">');
-    expect(renderHtml(T, '/faqs', [{ q: '</script>', a: 'b' }]).html).not.toContain('"</script>"');
-    expect(renderHtml(T, '/admin/orders', []).html).toContain('noindex');
-    expect(renderHtml(T, '/nope', [])).toMatchObject({ status: 404 });
+    expect(renderHtml(T, '/pricing/', site()).html).toContain('<link rel="canonical" href="https://shop.example/pricing">');
+    expect(renderHtml(T, '/faqs', site([{ q: '</script>', a: 'b' }])).html).not.toContain('"</script>"');
+    expect(renderHtml(T, '/admin/orders', site()).html).toContain('noindex');
+    expect(renderHtml(T, '/nope', site())).toMatchObject({ status: 404 });
     config.siteUrl = was.s; config.allowIndexing = was.a;
   });
 });

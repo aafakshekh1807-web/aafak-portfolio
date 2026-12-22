@@ -9,8 +9,7 @@ import { AppError } from './lib/errors.ts';
 import { errorHandler } from './lib/http.ts';
 import { renderHtml, robotsTxt, sitemapXml } from './meta.ts';
 import { adminRouter } from './routes/admin.ts';
-import { publicRouter, webhookRouter } from './routes/public.ts';
-import { getSetting } from './services/settings.ts';
+import { publicRouter, sitePayload, webhookRouter } from './routes/public.ts';
 
 export function createApp(db: Db) {
   const app = express();
@@ -58,8 +57,7 @@ export function createApp(db: Db) {
     app.use('/assets', express.static(path.join(config.clientDir, 'assets'), { immutable: true, maxAge: '1y', index: false }), (_req, res) => { res.status(404).end(); });
     app.use(express.static(config.clientDir, { maxAge: '1h', index: false }));
     app.get('/{*path}', async (req, res) => {
-      const { faqs } = await getSetting(db, 'content');
-      const { html, status } = renderHtml(template, req.path, faqs);
+      const { html, status } = renderHtml(template, req.path, await sitePayload(db));
       res.status(status).set('Cache-Control', 'no-cache').type('html').send(html);
     });
   }

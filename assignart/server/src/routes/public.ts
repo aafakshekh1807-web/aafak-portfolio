@@ -38,16 +38,12 @@ export function webhookRouter(db: Db) {
   return r;
 }
 
-export function publicRouter(db: Db) {
-  const r = Router();
-
-  r.get('/health', async (_req, res) => { await db.select({ id: orders.id }).from(orders).limit(1); res.json({ ok: true }); });
-
-  r.get('/site', async (_req, res) => {
+/** Everything the public pages need. Also inlined into the HTML so the first paint has real prices and copy. */
+export async function sitePayload(db: Db) {
     const [business, payments, area, content, catalog] = await Promise.all([
       getSetting(db, 'business'), getSetting(db, 'payments'), getSetting(db, 'serviceArea'), getSetting(db, 'content'), loadCatalog(db, { activeOnly: true }),
     ]);
-    res.json({
+    return {
       business, content, serviceArea: { label: area.label, center: area.center, radiusKm: area.radiusKm },
       payments: { methods: availableMethods(payments), advancePercent: payments.advanceEnabled ? payments.advancePercent : null, advanceRequiredForCod: payments.advanceEnabled && payments.advanceRequiredForCod },
       maps: { browserKey: config.google.mapsBrowserKey || null, lookup: integrations.mapsServer() },
@@ -56,8 +52,16 @@ export function publicRouter(db: Db) {
         schoolMode: effectiveMode(s, 'school'), ratePaise: s.pricing.ratePaise, minPages: s.pricing.minPages, isSample: s.pricing.isSample,
         charges: s.charges.map((c) => ({ id: c.id, kind: c.kind, label: c.label, amountType: c.amountType, amount: c.amount, optional: c.optional, withinHours: c.withinHours, minPages: c.minPages })),
       })),
-    });
-  });
+    };
+}
+export type SitePayload = Awaited<ReturnType<typeof sitePayload>>;
+
+export function publicRouter(db: Db) {
+  const r = Router();
+
+  r.get('/health', async (_req, res) => { await db.select({ id: orders.id }).from(orders).limit(1); res.json({ ok: true }); });
+
+  r.get('/site', async (_req, res) => { res.json(await sitePayload(db)); });
 
   r.post('/pricing/estimate', limiter(1, 120, 'Too many price checks. Wait a minute and try again.'), async (req, res) => {
     const p = await priceRequest(db, parse(estimateSchema, req.body));

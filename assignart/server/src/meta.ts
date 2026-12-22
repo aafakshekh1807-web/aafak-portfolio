@@ -4,7 +4,8 @@ import { config } from './config.ts';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Fills the <!--meta--> slot in index.html so crawlers and link previews get real tags without running JS. */
-export function renderHtml(template: string, urlPath: string, faqs: { q: string; a: string }[]): { html: string; status: number } {
+export function renderHtml(template: string, urlPath: string, site: { content: { faqs: { q: string; a: string }[] } }): { html: string; status: number } {
+  const { faqs } = site.content;
   const path = urlPath.replace(/\/+$/, '') || '/';
   const page = PAGES.find((p) => p.path === path);
   const isAdmin = path === '/admin' || path.startsWith('/admin/');
@@ -31,7 +32,8 @@ export function renderHtml(template: string, urlPath: string, faqs: { q: string;
     }
     for (const d of data) tags.push(`<script type="application/ld+json">${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`);
   }
-  return { html: template.replace('<!--meta-->', () => tags.join('\n    ')), status: page || isAdmin ? 200 : 404 };
+  const data = `<script type="application/json" id="site-data">${JSON.stringify(site).replace(/</g, '\\u003c')}</script>`;
+  return { html: template.replace('<!--meta-->', () => tags.join('\n    ')).replace('<!--data-->', () => (isAdmin ? '' : data)), status: page || isAdmin ? 200 : 404 };
 }
 
 export const robotsTxt = () => (config.allowIndexing
