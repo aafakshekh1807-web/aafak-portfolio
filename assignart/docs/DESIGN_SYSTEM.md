@@ -33,11 +33,13 @@ Inter, self-hosted. Headings are semibold and tight, body text is regular. Kalam
 
 - `home/Film.tsx` pins the first section and plays `scene/film.ts` by scroll position. It runs backwards too.
 - As the homepage opens, the three files spread once and settle.
-- `home/Journey.tsx` plays the four steps of an order in a small 3D Jodhpur (`scene/city.ts`). It runs only while on screen, has a pause button, and each step can be picked.
+- `home/CityFilm.tsx` fills the screen with a 3D Jodhpur (`scene/city.ts`). Scrolling takes one order through its four steps, from morning to evening. Each step can also be picked. Without live 3D, `home/Journey.tsx` shows the same steps with pictures.
+- `home/Perks.tsx` has four small moving models (`scene/perks.ts`), all drawn on one canvas. `home/Finale.tsx` lines the files up at the end (`scene/shelf.ts`).
+- `Title` in `components/ui.tsx` lifts a heading word by word as it scrolls in.
 - Cards stand up as they scroll in (`.stand`), and service covers lean towards the mouse. Both are plain CSS.
 - The file in the price calculator can be dragged to turn it. In the calculator it gets thicker as pages are added.
 - Page changes use the browser's own view transitions where supported.
-- With "reduce motion" on, the film and the city become still pictures with the same words. Stills are also used with data saver on or without WebGL 2.
+- With "reduce motion" on, the film and the city become still pictures with the same words. Stills are also used with data saver on, without WebGL 2, or when the device has no graphics chip. Set `window.force3d = true` before the page loads to test 3D on such a machine.
 
 ## 3D (`client/src/scene`)
 

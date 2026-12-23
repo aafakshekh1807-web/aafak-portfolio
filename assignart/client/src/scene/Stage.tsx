@@ -5,7 +5,11 @@ import { reducedMotion } from '../lib/motion.ts';
 export function canRender3d(): boolean {
   try {
     if (reducedMotion() || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return false;
-    return Boolean(document.createElement('canvas').getContext('webgl2'));
+    const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return false;
+    // Without a graphics chip the browser draws 3D on the processor and scrolling stutters, so those devices get the photos.
+    const info = gl.getExtension('WEBGL_debug_renderer_info'), by = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean((window as { force3d?: boolean }).force3d) || !/swiftshader|llvmpipe|software|basic render/i.test(by);
   } catch { return false; }
 }
 let able: boolean | undefined;

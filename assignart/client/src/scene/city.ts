@@ -31,8 +31,8 @@ function cameraAt(t: number) {
   return a.slice(1).map((v, n) => v + (b[n + 1]! - v) * u);
 }
 
-export interface CityOptions { start?: number; playing?: boolean; still?: boolean; onTime?: (step: number, done: number) => void; onReady?: () => void; onError?: () => void }
-export async function mountCity(host: HTMLElement, { start = 0, playing = true, still = false, onTime, onReady, onError }: CityOptions = {}) {
+export interface CityOptions { /** Scroll drives the clock: a number from 0 to 4. Without it the city plays by itself. */ time?: { current: number }; /** Moves the picture down to leave room for words, as a share of the screen height, and steps back by a factor. */ aside?: (portrait: boolean) => [down: number, back: number]; start?: number; playing?: boolean; still?: boolean; onTime?: (step: number, done: number) => void; onReady?: () => void; onError?: () => void }
+export async function mountCity(host: HTMLElement, { time, aside, start = 0, playing = true, still = false, onTime, onReady, onError }: CityOptions = {}) {
   await Promise.all([loadFonts(), document.fonts.load('700 40px "Inter Variable"', '₹A').catch(() => {})]);
   const set = createSet(host, { maxDpr: still ? 1 : 1.75, still, onError }), { scene, camera, key } = set, bin: { dispose(): void }[] = [], keep = <T extends { dispose(): void }>(x: T) => (bin.push(x), x);
   camera.near = 2; camera.far = 70; set.shade.visible = false;
@@ -86,7 +86,9 @@ export async function mountCity(host: HTMLElement, { start = 0, playing = true, 
   many(tube, [[-1.5, 0.42], [1.5, 0.42], [-0.05, 0.36]].map(([x, s]) => [[fx + x!, 1.45, fz + 0.45], [s!, 1.35, s!], SAND]));
   domes.push([[fx - 0.5, 2.5, fz], [0.34, 0.4, 0.34], '#f7dcba'], [[fx + 0.85, 2.3, fz], [0.26, 0.32, 0.26], '#f7dcba'], [[fx - 1.5, 2.12, fz + 0.45], [0.36, 0.36, 0.36], '#f7dcba'], [[fx + 1.5, 2.12, fz + 0.45], [0.36, 0.36, 0.36], '#f7dcba']);
 
-  many(box, walls); many(box, roofs); many(cube, holes); many(dome, domes); many(tube, trunks); many(rock, leaves, true);
+  many(box, walls); many(box, roofs); const panes = many(cube, holes); const lamps = holes.filter(([, s]) => s[0] === 0.14 && r() > 0.42);
+  const lit = new THREE.InstancedMesh(cube, keep(new THREE.MeshBasicMaterial({ color: '#ffcf70', transparent: true, opacity: 0, toneMapped: false })), lamps.length); keep(lit); scene.add(lit);
+  { const m = new THREE.Matrix4(); lamps.forEach(([p, s], i) => lit.setMatrixAt(i, m.compose(new THREE.Vector3(p[0], p[1], p[2]! + 0.006), new THREE.Quaternion(), new THREE.Vector3().fromArray(s)))); panes.castShadow = false; } many(dome, domes); many(tube, trunks); many(rock, leaves, true);
 
   // The AssignArt studio and the student's home stand out by colour.
   const art = (w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) => { const el = document.createElement('canvas'); el.width = w; el.height = h; draw(el.getContext('2d')!); const x = keep(new THREE.CanvasTexture(el)); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return x; };
@@ -140,6 +142,16 @@ export async function mountCity(host: HTMLElement, { start = 0, playing = true, 
   const kite = keep(new THREE.BufferGeometry()); kite.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.5, 0, -0.4, 0.05, 0.06, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0.4, 0.05, 0.06, -0.4, 0.05, 0.06, 0, -0.5, 0, 0, 0, 0, 0, 0, 0, 0, -0.5, 0, 0.4, 0.05, 0.06], 3)); kite.computeVertexNormals();
   const kites = [['#ff8fa8', -2.4, 4.3, -3.6, 0.85], ['#ffb21a', 3.5, 4.0, -3, 0.75], ['#57cf9c', 6.4, 3.7, -3.4, 0.6]].map(([c, x, y, z, s]) => { const o = mesh(scene, kite, mat(c as string, { side: THREE.DoubleSide }), [x as number, y as number, z as number], [s as number, s as number, s as number]); o.castShadow = false; return { o, x: x as number, y: y as number }; });
 
+  // Evening comes while the scooter is on its way: a low warm sun, then blue air and lit windows.
+  const noon = new THREE.Color('#ffffff'), gold2 = new THREE.Color('#ffb066'), sunAt = new THREE.Vector3(-7, 11, 9), low = new THREE.Vector3(-10, 5.2, 6.5);
+  const beam = new THREE.Mesh(keep(new THREE.ConeGeometry(0.42, 1.7, 24, 1, true).translate(0, -0.85, 0).rotateZ(Math.PI / 2)), keep(new THREE.MeshBasicMaterial({ color: '#ffe9b0', map: art(8, 128, (c) => { const g = c.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 8, 128); }), transparent: true, opacity: 0, depthWrite: false }))); beam.castShadow = false; beam.position.set(0.42, 0.7, 0); beam.rotation.z = -0.16; scooter.add(beam);
+  const air = new THREE.HemisphereLight('#7d86ff', '#c46a7a', 0); scene.add(air);
+  const evening = (e: number) => {
+    air.intensity = e * 0.85;
+    key.color.copy(noon).lerp(gold2, Math.min(1, e * 1.6)); key.intensity = 2.1 - e * 1.15; key.position.copy(sunAt).lerp(low, e); scene.environmentIntensity = 0.62 - e * 0.4;
+    lit.material.opacity = part(e, 0.35, 0.9); lit.visible = e > 0.35; beam.material.opacity = e * 0.75; beam.visible = e > 0.05;
+  };
+
   let t = start, clock = 0, run = playing, u = 1, told = -1, cam = cameraAt(start), first = true;
   const v = new THREE.Vector3(), v2 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3();
   function pose(dt: number) {
@@ -168,20 +180,27 @@ export async function mountCity(host: HTMLElement, { start = 0, playing = true, 
     const gulp = step === 2 ? Math.sin(part(p, 0.94, 1) * Math.PI) * 0.16 : 0; crate.scale.set(1 + gulp, 1 - gulp, 1 + gulp);
     const drop = step === 3 ? part(p, 0.62, 0.74) : 0; pin.visible = drop > 0 && t < 3.985; pin.position.set(HOME.x + 0.25, 1.62 + (1 - land(drop)) * 2.6 + (drop === 1 ? Math.abs(Math.sin((p - 0.74) * 16)) * 0.13 * (1 - part(p, 0.74, 0.95)) : 0), HOME.z + 0.3); pin.rotation.y = cam[4]! + (1 - out(drop)) * 3; pin.scale.setScalar(Math.max(0.01, Math.min(1, drop * 5) * (1 - part(p, 0.96, 0.985))) * 0.95);
     rings.forEach((o, i) => { const k = step === 3 ? (part(p, 0.72, 0.98) * 2 + i * 0.5) % 1 : 0, on = step === 3 && p > 0.72; o.visible = on; o.scale.setScalar(1 + out(k) * 1.5); o.material.opacity = (1 - k) * 0.75 * (1 - part(p, 0.9, 0.98)); });
-    kites.forEach(({ o, x, y }, i) => { o.position.x = x + Math.sin(clock * 0.5 + i * 2) * 0.3; o.position.y = y + Math.sin(clock * 0.8 + i) * 0.16; o.rotation.set(-0.35, 0.2, Math.sin(clock * 0.9 + i * 1.7) * 0.28); });
+    // On a phone the words sit where the kites fly.
+    kites.forEach(({ o, x, y }, i) => { o.visible = !(time && set.size.portrait) && !(still && t > 3); o.position.x = x + Math.sin(clock * 0.5 + i * 2) * 0.3; o.position.y = y + Math.sin(clock * 0.8 + i) * 0.16; o.rotation.set(-0.35, 0.2, Math.sin(clock * 0.9 + i * 1.7) * 0.28); });
     // The camera follows with a little weight, so a jump between steps is a move and not a cut.
     const goal = cameraAt(t), k = first ? 1 : near(4.2); cam = cam.map((c0, i) => c0 + (goal[i]! - c0) * k);
-    const [x, y, z, dist, turn, tilt] = cam as [number, number, number, number, number, number], ratio = set.size.w / set.size.h, d = dist * Math.min(1.5, Math.max(1, 1.45 / ratio) ** 0.75);
+    const [x, y, z, dist, turn, tilt] = cam as [number, number, number, number, number, number], ratio = set.size.w / set.size.h, d = dist * Math.min(1.5, Math.max(1, 1.45 / ratio) ** 0.75) * (aside?.(set.size.portrait)[1] ?? 1);
     camera.position.set(x + Math.sin(turn) * Math.cos(tilt) * d, y + Math.sin(tilt) * d, z + Math.cos(turn) * Math.cos(tilt) * d); camera.lookAt(x, y, z);
+    evening(inOut(part(t, 2.95, 3.62)) * (time ? 1 : 1 - part(t, 3.92, 4)));
     first = false;
     return goal.some((g, i) => Math.abs(g - cam[i]!) > 0.002) || Math.abs(want - u) > 0.002;
   }
-  camera.updateProjectionMatrix(); pose(0.016);
+  let framed = '';
+  const frame = () => { const [down] = aside?.(set.size.portrait) ?? [0], id = `${set.size.w}x${set.size.h}`; if (id === framed) return; framed = id; if (down) camera.setViewOffset(set.size.w, set.size.h, 0, -down * set.size.h, set.size.w, set.size.h); };
+  camera.updateProjectionMatrix(); pose(0.016); frame();
   if (!still) await set.gl.compileAsync(scene, camera).catch(() => {});
+  let fresh = true;
   set.run((dt) => {
-    if (run) { clock += dt; t += dt / SECONDS[Math.min(3, Math.floor(t))]!; if (t >= 4) t -= 4; }
+    frame();
+    if (time) { clock += dt; t = fresh ? time.current : t + (time.current - t) * (1 - Math.exp(-dt * 7)); fresh = false; }
+    else if (run) { clock += dt; t += dt / SECONDS[Math.min(3, Math.floor(t))]!; if (t >= 4) t -= 4; }
     const moving = pose(dt), step = Math.min(3, Math.floor(t)); if (run || step !== told) { told = step; onTime?.(step, t - step); }
-    return run || moving;
+    return Boolean(time) || run || moving;
   });
   requestAnimationFrame(() => requestAnimationFrame(() => onReady?.()));
   return {

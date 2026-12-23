@@ -1,10 +1,10 @@
 # Project status
 
-22 December 2026. Not deployed.
+23 December 2026. Not deployed.
 
 ## Implemented and tested
 
-- 19 public pages, one for each of five services, and a 3D homepage with a still-image fallback
+- 24 public pages, with one for each of five services and four free guides, and a 3D homepage with a still-image fallback
 - Search: pages are drawn on the server, with titles, link previews, sitemap, robots and structured data. See [SEO.md](SEO.md)
 - Order form in four steps, saved in the tab as you type, checked again on the server
 - Page-wise pricing by work type, managed in the dashboard. Class never affects price

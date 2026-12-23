@@ -1,5 +1,5 @@
 import { Check, Plus } from '@phosphor-icons/react';
-import { formatPaise, PAGES, servicePage } from '@assignart/shared';
+import { formatPaise, GUIDES, PAGES, servicePage } from '@assignart/shared';
 import { Link, useLocation } from 'react-router';
 import { Calculator } from '../components/Calculator.tsx';
 import { tintOf } from '../components/ServiceGrid.tsx';
@@ -13,6 +13,7 @@ export default function ServicePage() {
   const slug = useLocation().pathname.split('/')[2] ?? '', page = servicePage(slug), { data: site } = useSite(), service = site?.services.find((s) => s.slug === slug);
   if (!page || (site && !service)) return <NotFound />;
   const priced = service?.forSchool && service.schoolMode === 'per_page', name = service?.name ?? PAGES.find((p) => p.service === slug)!.name, others = PAGES.filter((p) => p.service && p.service !== slug && (!site || site.services.some((s) => s.slug === p.service)));
+  const guide = GUIDES.find((g) => g.service === slug);
   return (
     <>
       <section style={{ background: `linear-gradient(${tintOf(slug)}, #fff)` }} className="overflow-hidden">
@@ -26,7 +27,7 @@ export default function ServicePage() {
           <Stage slug={slug} className="mx-auto h-[22rem] w-full max-w-[34rem] sm:h-[30rem] lg:h-[38rem]" />
         </div>
       </section>
-      <section className="wrap grid gap-8 py-16 sm:py-24 lg:grid-cols-[1fr_1.3fr]"><h2 className="h-section max-w-[14ch]">What makes it a good one</h2><div className="lead grid content-start gap-5 text-soft">{page.about.map((x) => <p key={x}>{x}</p>)}</div></section>
+      <section className="wrap grid gap-8 py-16 sm:py-24 lg:grid-cols-[1fr_1.3fr]"><h2 className="h-section max-w-[14ch]">What makes it a good one</h2><div className="lead grid content-start gap-5 text-soft">{page.about.map((x) => <p key={x}>{x}</p>)}{guide && <p><Link to={`/guides/${guide.slug}`} viewTransition className="link">{guide.name}: a free guide</Link></p>}</div></section>
       <section className="bg-wash"><div className="wrap py-16 sm:py-24"><h2 className="h-section">What is usually inside</h2><p className="lead mt-3 max-w-[46ch] text-soft">Your school or college format always comes first.</p>
         <ol className="mt-10 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">{page.inside.map(([t, b]) => <li key={t} className="stand rounded-[1.5rem] bg-white p-6"><h3 className="text-[1.35rem]">{t}</h3><p className="mt-2 text-soft">{b}</p></li>)}</ol></div></section>
       <section className="wrap grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-2"><div><h2 className="h-section">What to send us</h2><ul className="mt-8 grid gap-4">{page.send.map((x) => <li key={x} className="lead flex gap-4"><Check aria-hidden size={26} weight="bold" className="mt-0.5 shrink-0 text-blue" />{x}</li>)}</ul></div>

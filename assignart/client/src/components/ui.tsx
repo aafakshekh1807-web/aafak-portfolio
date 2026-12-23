@@ -1,5 +1,5 @@
 import { CheckCircle, Info, SpinnerGap, WarningCircle, X } from '@phosphor-icons/react';
-import { cloneElement, useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, useEffect, useId, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 
 type Tone = 'blue' | 'ink' | 'white' | 'marigold' | 'red';
@@ -76,4 +76,9 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
       </div>}
     </dialog>
   );
+}
+
+/** A section heading whose words rise into place as it scrolls in. Plain text wherever the browser cannot do that. */
+export function Title({ children, big, className = '' }: { children: string; big?: boolean; className?: string }) {
+  return <h2 className={`words ${big ? 'h-page' : 'h-section'} ${className}`}>{children.split(' ').map((w, i) => <span key={i}>{i > 0 && ' '}<span className="word"><span style={{ '--i': i } as CSSProperties}>{w}</span></span></span>)}</h2>;
 }

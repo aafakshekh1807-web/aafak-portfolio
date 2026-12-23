@@ -4,7 +4,7 @@ import { upsertRow, uploadToDrive, type GoogleCall } from '../src/integrations/g
 import { processSyncQueue } from '../src/services/sync.ts';
 import { renderHtml, robotsTxt, sitemapXml } from '../src/meta.ts';
 import type { SitePayload } from '../src/routes/public.ts';
-import { PAGES } from '@assignart/shared';
+import { GUIDES, PAGES } from '@assignart/shared';
 import { config } from '../src/config.ts';
 import { ADMIN, setup, type Ctx } from './helpers.ts';
 import { writeFile, mkdtemp } from 'node:fs/promises';
@@ -213,6 +213,13 @@ describe('SEO', () => {
     expect(of(true).map((x) => x['@type'])).toEqual(['BreadcrumbList', 'Service', 'FAQPage']);
     expect(of(true)[1]).not.toHaveProperty('offers');
     expect(of(false)[1]).toMatchObject({ offers: { price: 15, priceCurrency: 'INR' } });
+  }));
+  it('marks a guide as an article, with its own share picture and date', () => as(live, () => {
+    const { html, status } = renderHtml(T, '/guides/project-file-format', site());
+    expect(status).toBe(200); expect(html).toContain('<meta property="og:image" content="https://shop.example/og-project-file.jpg">');
+    expect(graph(html).map((x) => x['@type'])).toEqual(['BreadcrumbList', 'Article', 'FAQPage']);
+    expect(sitemapXml(site())).toMatch(/project-file-format<\/loc><lastmod>\d{4}-\d\d-\d\d/);
+    expect(GUIDES.map((g) => `/guides/${g.slug}`)).toEqual(PAGES.filter((p) => p.guide).map((p) => p.path));
   }));
   it('has a title and description for every page that fits a search result', () => {
     expect(new Set(PAGES.map((p) => p.title)).size).toBe(PAGES.length);

@@ -5,7 +5,7 @@ import { Loading } from './components/ui.tsx';
 import Home from './pages/Home.tsx';
 
 const from = <M,>(load: () => Promise<M>, name: keyof M) => async () => ({ Component: (await load())[name] as ComponentType });
-const info = () => import('./pages/Info.tsx'), legal = () => import('./pages/Legal.tsx'), track = () => import('./order/TrackPages.tsx');
+const info = () => import('./pages/Info.tsx'), legal = () => import('./pages/Legal.tsx'), guides = () => import('./pages/Guides.tsx'), track = () => import('./order/TrackPages.tsx');
 
 function Crash() {
   console.error(useRouteError());
@@ -19,7 +19,7 @@ export const routes: RouteObject[] = [
     children: [{
       ErrorBoundary: Crash, children: [
         { path: '/', element: <Home /> },
-        { path: '/about', lazy: from(info, 'About') }, { path: '/services', lazy: from(info, 'Services') }, { path: '/services/:slug', lazy: from(() => import('./pages/Service.tsx'), 'default') }, { path: '/pricing', lazy: from(info, 'Pricing') }, { path: '/how-it-works', lazy: from(info, 'HowItWorks') },
+        { path: '/about', lazy: from(info, 'About') }, { path: '/services', lazy: from(info, 'Services') }, { path: '/services/:slug', lazy: from(() => import('./pages/Service.tsx'), 'default') }, { path: '/guides', lazy: from(guides, 'Guides') }, { path: '/guides/:slug', lazy: from(guides, 'default') }, { path: '/pricing', lazy: from(info, 'Pricing') }, { path: '/how-it-works', lazy: from(info, 'HowItWorks') },
         { path: '/school', lazy: from(info, 'School') }, { path: '/college', lazy: from(info, 'College') }, { path: '/faqs', lazy: from(info, 'FaqPage') }, { path: '/contact', lazy: from(info, 'Contact') },
         { path: '/privacy', lazy: from(legal, 'Privacy') }, { path: '/terms', lazy: from(legal, 'Terms') }, { path: '/refunds', lazy: from(legal, 'Refunds') },
         { path: '/order', lazy: from(() => import('./order/OrderPage.tsx'), 'default') }, { path: '/order/confirmed/:ref', lazy: from(track, 'ConfirmedPage') }, { path: '/track', lazy: from(track, 'TrackPage') },

@@ -130,6 +130,12 @@ try {
     test('student: contact note reaches the server', async () => { const p = await student(); await p.goto(`${U}/contact`); await box(p, 'Your name').fill('Parent Test'); await box(p, 'Mobile number').fill('9876500003'); await box(p, 'Message').fill('Do you make chemistry practical files?'); await p.getByRole('button', { name: 'Send note' }).click(); await p.locator('[role=status], [role=alert], .bg-green-wash').filter({ hasText: /./ }).first().waitFor(); }),
   ]);
 
+  await test('student: answers typed before the page wakes up are kept', async () => {
+    const p = await student(); await p.route('**/assets/*.js', async (r) => { await new Promise((x) => setTimeout(x, 1500)); await r.continue(); }); await p.goto(`${U}/contact`, { waitUntil: 'commit' });
+    await box(p, 'Your name').fill('Early Parent'); await box(p, 'Mobile number').fill('9876500004'); await box(p, 'Message').fill('Can you make a maths project file?'); assert.ok(await p.getByRole('button', { name: 'Send note' }).isDisabled());
+    await p.getByRole('button', { name: 'Send note' }).click(); await p.getByText('Your note has reached us.').waitFor();
+    const h = await student(); await h.route('**/assets/*.js', async (r) => { await new Promise((x) => setTimeout(x, 1200)); await r.continue(); }); await h.goto(U, { waitUntil: 'commit' }); await h.locator('#quick-pages').fill('35'); await h.waitForTimeout(3500); assert.equal(await h.locator('#quick-pages').inputValue(), '35');
+  });
   await test('tracking: needs the right mobile number', async () => {
     const p = await student(); await p.goto(`${U}/track?ref=${cod}`); assert.equal(await box(p, 'Order ID').inputValue(), cod);
     await box(p, 'Mobile number').fill('9000000000'); await p.getByRole('button', { name: 'Open my order' }).click(); await p.locator('[role=alert]').waitFor();
@@ -170,7 +176,7 @@ try {
   });
 
   // ---------- Every page, four widths, with an accessibility scan ----------
-  const PUBLIC = ['/', '/about', '/services', '/services/practical-file', '/services/project-report', '/pricing', '/how-it-works', '/school', '/college', '/order', '/track', '/contact', '/faqs', '/privacy', '/terms', '/refunds', '/no-such-page'];
+  const PUBLIC = ['/', '/about', '/services', '/services/practical-file', '/services/project-report', '/guides', '/guides/practical-file-format', '/guides/assignment-front-page', '/guides/project-file-format', '/guides/project-report-format', '/pricing', '/how-it-works', '/school', '/college', '/order', '/track', '/contact', '/faqs', '/privacy', '/terms', '/refunds', '/no-such-page'];
   const ADMIN_PAGES = ['', '/orders', '/quotations', '/payments', '/locations', '/messages', '/students', '/files', '/analytics', '/activity', '/pricing', '/pricing/new', '/service-area', '/settings', '/content', '/templates', '/integrations', '/profile'].map((x) => `/admin${x}`);
   const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const sweep = async (width, height, urls, state) => {
@@ -187,15 +193,18 @@ try {
   await Promise.all([test('340 px: no sideways scroll', () => sweep(340, 700, PUBLIC)), test('820 px: no sideways scroll', () => sweep(820, 1180, PUBLIC)), test('admin at 1440 px', () => sweep(1440, 900, ADMIN_PAGES, state))]);
 
   await test('search engines get the full page without JavaScript, and React takes it over cleanly', async () => {
-    for (const [u, words] of [['/', ['Everything in its place.', 'From brief to doorstep.', '/services/practical-file']], ['/services/practical-file', ['Practical files, from aim to conclusion', 'What is usually inside', 'Will you make up my readings?']], ['/faqs', ['How is the price worked out?']]]) {
+    for (const [u, words] of [['/', ['Everything in its place.', 'From brief to doorstep.', '/services/practical-file']], ['/services/practical-file', ['Practical files, from aim to conclusion', 'What is usually inside', 'Will you make up my readings?']], ['/guides/project-file-format', ['Certificate you can copy', 'This is to certify that', 'Questions students ask']], ['/faqs', ['How is the price worked out?']]]) {
       const r = await fetch(U + u), html = await r.text(); assert.equal(r.status, 200); assert.equal(html.match(/<h1/g)?.length, 1, `${u} has one h1`); for (const w of words) assert.ok(html.includes(w), `${u}: ${w}`);
     }
     assert.equal((await fetch(`${U}/services/nothing`)).status, 404);
     const moved = await fetch(`${U}/pricing/?a=1`, { redirect: 'manual' }); assert.deepEqual([moved.status, moved.headers.get('location')], [301, '/pricing?a=1']);
     const sly = await fetch(`${U}//example.com/`, { redirect: 'manual' }); assert.ok(!sly.headers.get('location')?.startsWith('//'));
     // Every internal link leads somewhere.
-    const seen = new Set(['/']); for (const u of seen) { const r = await fetch(U + u); assert.equal(r.status, 200, u); for (const [, h] of (await r.text()).matchAll(/href="(\/[a-z][^"?#]*)/g)) if (!h.includes('.')) seen.add(h); } assert.ok(seen.size >= 19, `${seen.size} pages linked`);
-    const c = await browser.newContext({ viewport: { width: 1280, height: 800 } }), p = watch(await c.newPage(), 'motion'); for (const u of PUBLIC) { await p.goto(U + u); await p.locator('h1').first().waitFor(); await p.waitForTimeout(150); } await c.close();
+    const seen = new Set(['/']); for (const u of seen) { const r = await fetch(U + u); assert.equal(r.status, 200, u); for (const [, h] of (await r.text()).matchAll(/href="(\/[a-z][^"?#]*)/g)) if (!h.includes('.')) seen.add(h); } assert.ok(seen.size >= 24, `${seen.size} pages linked`);
+    for (const f of ['og.jpg', ...['practical-file', 'assignment', 'homework', 'project-file', 'project-report'].map((x) => `og-${x}.jpg`)]) assert.equal((await fetch(`${U}/${f}`)).status, 200, f);
+    const plain = await student(); await plain.goto(U); await plain.locator('h1').first().waitFor(); await plain.waitForTimeout(1500); assert.equal(await plain.locator('canvas').count(), 0, 'no live 3D without a graphics chip'); await plain.context().close();
+    const c = await browser.newContext({ viewport: { width: 1280, height: 800 } }); await c.addInitScript(() => { window.force3d = true; });
+    const p = watch(await c.newPage(), 'motion'); for (const u of PUBLIC) { await p.goto(U + u); await p.locator('h1').first().waitFor(); await p.waitForTimeout(150); } await c.close();
   });
   await test('no page threw an error or logged one', async () => assert.deepEqual([...new Set(problems)], []));
   await test('signing out closes the dashboard', async () => { await admin.goto(`${U}/admin`); await admin.getByRole('button', { name: 'Sign out' }).click(); await admin.getByRole('heading', { name: 'Admin sign in' }).waitFor(); assert.equal((await adminCtx.request.get(`${U}/api/admin/orders`)).status(), 401); });

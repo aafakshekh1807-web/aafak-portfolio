@@ -2,7 +2,7 @@ import { Pause, Play } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { use3d } from '../scene/Stage.tsx';
 
-const STEPS = [
+export const STEPS = [
   { title: 'Send the brief', body: 'Pick the work, add the pages and deadline, and upload your question paper or notes.' },
   { title: 'See the price', body: 'School work is priced on the spot. College work gets a quotation, and you decide.' },
   { title: 'We make it', body: 'Your file moves from work in progress to quality check. You can follow each step.' },

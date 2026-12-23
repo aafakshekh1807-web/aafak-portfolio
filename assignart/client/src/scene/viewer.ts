@@ -10,7 +10,7 @@ export async function mountViewer(host: HTMLElement, { slug, still, shift = 0, p
   const set = createSet(host, { maxDpr: still ? 1 : 2, still: Boolean(still), onError }), file = createFile(of(slug), { res: 1024 });
   const rig = new THREE.Group(); rig.add(file.root); set.scene.add(rig);
   file.pose({ explode: 0, write: 0, focus: 0, pen: 0 });
-  const rest = still ? still.ry : -0.52, tilt = still ? still.rx : 0.08;
+  const rest = still ? still.ry : -0.36, tilt = still ? still.rx : 0.08;
   let spin = 1, next: Finish | null = null, yaw = 0, vel = 0, down: number | null = null, lastX = 0, squash = 1, thick = of(slug).thick, want = thick;
   const el = set.gl.domElement;
   const start = (e: PointerEvent) => { down = e.pointerId; lastX = e.clientX; vel = 0; el.setPointerCapture(e.pointerId); host.dataset.drag = '1'; };

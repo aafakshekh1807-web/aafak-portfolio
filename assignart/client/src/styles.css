@@ -61,6 +61,20 @@
   .journey::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#ffd9a0, #fff1dc 75%); opacity: 0; transition: opacity 1.6s ease; }
   .journey[data-step='3']::before { opacity: 1; }
 
+  /* The sky over the scroll-driven city: morning, noon, golden hour, evening. */
+  .city-sky { background: linear-gradient(#a9c9ff, #e9f1ff 72%); color: var(--color-ink); transition: color 0.6s ease; }
+  .city-sky::before, .city-sky::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; }
+  .city-sky::before { background: linear-gradient(#ffcb8f, #fff0d6 72%); }
+  .city-sky::after { background: linear-gradient(#141c4d, #5a4a8f 48%, #f0a07a 88%); }
+  .city-sky[data-step='2']::before, .city-sky[data-step='3']::after { opacity: 1; }
+  .city-sky[data-step='3'] { color: #fff; }
+  .city-sky > * { z-index: 1; }
+  .city-steps li { transition: opacity 0.45s ease, transform 0.6s var(--ease-out); }
+  .city-steps li:not([data-on='true']) { opacity: 0; transform: translateY(16px); transition-duration: 0.2s; }
+
+  .word { display: inline-block; overflow: clip; overflow-clip-margin: 0.12em; vertical-align: top; }
+  .word > span { display: inline-block; }
+
   .service-photo { transform: translateX(-50%) translateY(0) perspective(900px) rotateX(0deg) rotateY(0deg); transition: transform 0.5s var(--ease-out); }
   @media (hover: hover) and (pointer: fine) { .service:hover .service-photo { transform: translateX(-50%) translateY(-0.9rem) perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); } }
   .service:has(:focus-visible) { outline: 3px solid var(--color-blue); outline-offset: 3px; }
@@ -164,7 +178,14 @@ summary::-webkit-details-marker { display: none; }
     .stand { animation: stand linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; transform-origin: 50% 100%; }
   }
 }
-@keyframes stand { from { opacity: 0.35; transform: perspective(1100px) translateY(36px) rotateX(-16deg) scale(0.97); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .words { view-timeline: --words; }
+    .word > span { animation: word linear both; animation-timeline: --words; animation-range: entry calc(20% + var(--i) * 9%) cover calc(16% + var(--i) * 2.2%); }
+  }
+}
+@keyframes word { from { opacity: 0; transform: translateY(70%) rotate(5deg); } }
+@keyframes stand { from { transform: perspective(1100px) translateY(44px) rotateX(-20deg) scale(0.96); } }
 .pop { animation: pop 0.35s var(--ease-out) both; }
 .rise { animation: rise 1s var(--ease-out) both; }
 

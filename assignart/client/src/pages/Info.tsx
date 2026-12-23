@@ -9,6 +9,7 @@ import { Button, ButtonLink, Field, Loading, LoadError, Notice } from '../compon
 import ServiceGrid from '../components/ServiceGrid.tsx';
 import Journey from '../home/Journey.tsx';
 import { api, ApiError } from '../lib/api.ts';
+import { useAwake } from '../lib/early.ts';
 import { chatLink, useSite, type SiteService } from '../lib/site.ts';
 import { stillOf } from '../scene/Stage.tsx';
 
@@ -113,6 +114,7 @@ export function FaqPage() {
 }
 
 export function Contact() {
+  const awake = useAwake();
   const { data: site } = useSite();
   const [v, setV] = useState({ name: '', phone: '', message: '', website: '' }), [errors, setErrors] = useState<Record<string, string>>({}), [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle'), [fail, setFail] = useState('');
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => { setV({ ...v, [k]: e.target.value }); setErrors({ ...errors, [k]: '' }); };
@@ -136,7 +138,7 @@ export function Contact() {
             <Field label="Message" error={errors.message}><textarea className="field min-h-36" value={v.message} onChange={set('message')} /></Field>
             <div aria-hidden className="absolute -left-[999rem]"><label>Website<input tabIndex={-1} autoComplete="off" value={v.website} onChange={set('website')} /></label></div>
             {fail && <Notice tone="error">{fail}</Notice>}
-            <Button type="submit" busy={state === 'busy'} className="justify-self-start">Send note</Button>
+            <Button type="submit" busy={state === 'busy'} disabled={!awake} className="justify-self-start">Send note</Button>
           </form>)}
       </section>
     </>

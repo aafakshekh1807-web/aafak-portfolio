@@ -77,7 +77,7 @@ export default function Film() {
   if (!moving) return <StillFilm />;
   const words = 'absolute inset-x-0 pointer-events-none';
   return (
-    <section ref={root} aria-label="How a file is made" className="film relative h-[440svh] lg:h-[520svh]">
+    <section ref={root} aria-label="How a file is made" className="film relative h-[400svh] lg:h-[450svh]">
       <div className="sticky top-0 h-svh min-h-[38rem] overflow-hidden bg-wash">
         <div data-day className="hero-sky absolute inset-0" />
         <div data-night className="absolute inset-0 bg-black opacity-0" />

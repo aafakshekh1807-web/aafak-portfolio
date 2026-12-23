@@ -81,7 +81,7 @@ function Footer({ bar, focus }: { bar: boolean; focus: boolean }) {
   const cols: [string, [string, string][]][] = [
     ['Services', [...PAGES.filter((p) => p.service && (!site || site.services.some((s) => s.slug === p.service))).map((p): [string, string] => [p.path, p.name]), ['/services', 'All services']]],
     ['Order', [['/order', 'Order now'], ['/track', 'Track order'], ['/pricing', 'Pricing'], ['/how-it-works', 'How it works'], ['/contact', 'Contact']]],
-    ['AssignArt', [['/about', 'About'], ['/school', 'For school'], ['/college', 'For college'], ['/faqs', 'FAQs']]],
+    ['AssignArt', [['/about', 'About'], ['/school', 'For school'], ['/college', 'For college'], ['/guides', 'Free guides'], ['/faqs', 'FAQs']]],
     ['Policies', [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/refunds', 'Refunds and cancellation']]],
   ];
   return (

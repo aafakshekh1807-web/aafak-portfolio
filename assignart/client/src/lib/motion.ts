@@ -17,7 +17,7 @@ export function useSmoothScroll(enabled: boolean) {
   const reduce = useReducedMotion();
   useEffect(() => {
     if (!enabled || reduce) return;
-    const l = new Lenis({ lerp: 0.12, anchors: { offset: -96 } });
+    const l = new Lenis({ lerp: 0.1, anchors: { offset: -96 } });
     lenis = l;
     l.on('scroll', ScrollTrigger.update);
     const tick = (t: number) => l.raf(t * 1000);

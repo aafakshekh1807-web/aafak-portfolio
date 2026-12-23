@@ -3,6 +3,9 @@ import {
   AUDIENCES, CHARGE_AMOUNT_TYPES, CHARGE_KINDS, ORDER_STATUSES, PAYMENT_METHODS, PRICING_MODES, WORK_FORMATS,
 } from './constants.ts';
 
+// The site's security policy forbids building code from text, so the validator must not try.
+z.config({ jitless: true });
+
 const text = (label: string, max: number, min = 1) =>
   z.string({ error: `Enter ${label}` }).trim().min(min, min > 1 ? `${cap(label)} needs at least ${min} characters` : `Enter ${label}`).max(max, `Keep this under ${max} characters`);
 const optionalText = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters`).optional().default('');
